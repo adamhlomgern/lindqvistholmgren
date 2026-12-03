@@ -1,7 +1,8 @@
 import type { ProjectInquiry } from "@/lib/types";
+import { toPipeline, type PipelineFields } from "@/lib/inquiries/pipeline";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 
-export type Inquiry = ProjectInquiry & { id: string; createdAt: string };
+export type Inquiry = ProjectInquiry & PipelineFields & { id: string; createdAt: string };
 
 function toInquiry(row: Record<string, unknown>): Inquiry {
   return {
@@ -17,6 +18,7 @@ function toInquiry(row: Record<string, unknown>): Inquiry {
     phone: row.phone as string,
     source: (row.source as string | null | undefined) ?? null,
     page: (row.page as string | null | undefined) ?? null,
+    ...toPipeline(row),
   };
 }
 
@@ -82,5 +84,24 @@ export async function getRecentInquiriesCount(days: number): Promise<number> {
     return 0;
   }
 
+  return count ?? 0;
+}
+
+export async function getInquiry(id: string): Promise<Inquiry | null> {
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase.from("projektforfragningar").select("*").eq("id", id).maybeSingle();
+  if (error || !data) return null;
+  return toInquiry(data);
+}
+
+// Förfrågningar som ingen har tagit kontakt med än (status "ny"). Faller
+// tillbaka till senaste veckans antal om säljflödets kolumner saknas.
+export async function getUncontactedInquiriesCount(fallbackDays: number): Promise<number> {
+  const supabase = createServiceRoleClient();
+  const { count, error } = await supabase
+    .from("projektforfragningar")
+    .select("*", { count: "exact", head: true })
+    .eq("status", "ny");
+  if (error) return getRecentInquiriesCount(fallbackDays);
   return count ?? 0;
 }

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { unstable_cache } from "next/cache";
 import { verifySession } from "@/lib/auth/dal";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
-import { getRecentInquiriesCount } from "@/lib/data/inquiries";
+import { getUncontactedInquiriesCount } from "@/lib/data/inquiries";
 import { getInvoiceStats } from "@/lib/data/invoices";
 import { getActiveClientProjectsCount } from "@/lib/data/client-projects";
 import { getWaitingChatThreadCount } from "@/lib/data/customer-messages";
@@ -21,7 +21,7 @@ import { RECENT_INQUIRY_WINDOW_DAYS } from "@/lib/constants";
 const getCachedSidebarCounts = unstable_cache(
   async () => {
     const [newInquiriesCount, invoiceStats, activeProjectsCount, waitingChatCount, unreadEmailCount] = await Promise.all([
-      getRecentInquiriesCount(RECENT_INQUIRY_WINDOW_DAYS),
+      getUncontactedInquiriesCount(RECENT_INQUIRY_WINDOW_DAYS),
       getInvoiceStats(),
       getActiveClientProjectsCount(),
       getWaitingChatThreadCount(),
