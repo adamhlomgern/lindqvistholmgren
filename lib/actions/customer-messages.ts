@@ -1,5 +1,6 @@
 "use server";
 
+import { markChatReadByAdmin } from "@/lib/data/customer-messages";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { verifySession } from "@/lib/auth/dal";
@@ -85,6 +86,7 @@ export async function insertChatImageMessage(
     await deleteStoredFiles([storagePath]);
     return { error: `Kunde inte spara meddelandet: ${insertError.message}` };
   }
+  if (authorRole === "admin") await markChatReadByAdmin(customerId);
 
   return {};
 }
@@ -106,6 +108,7 @@ export async function sendAdminMessage(
     body,
   });
   if (error) return { error: "Kunde inte skicka meddelandet." };
+  await markChatReadByAdmin(customerId);
 
   revalidatePath(`/admin/kunder/${customerId}`);
   revalidatePath("/kund", "layout");

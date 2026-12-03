@@ -5,7 +5,7 @@ import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { getUncontactedInquiriesCount } from "@/lib/data/inquiries";
 import { getInvoiceStats } from "@/lib/data/invoices";
 import { getActiveClientProjectsCount } from "@/lib/data/client-projects";
-import { getWaitingChatThreadCount } from "@/lib/data/customer-messages";
+import { getUnreadChatThreadCount } from "@/lib/data/customer-messages";
 import { getUnreadEmailCount } from "@/lib/data/emails";
 import { resolveAdminDisplayName } from "@/lib/format";
 import { RECENT_INQUIRY_WINDOW_DAYS } from "@/lib/constants";
@@ -20,18 +20,18 @@ import { RECENT_INQUIRY_WINDOW_DAYS } from "@/lib/constants";
 // always current — only the sidebar numbers lag.
 const getCachedSidebarCounts = unstable_cache(
   async () => {
-    const [newInquiriesCount, invoiceStats, activeProjectsCount, waitingChatCount, unreadEmailCount] = await Promise.all([
+    const [newInquiriesCount, invoiceStats, activeProjectsCount, unreadChatCount, unreadEmailCount] = await Promise.all([
       getUncontactedInquiriesCount(RECENT_INQUIRY_WINDOW_DAYS),
       getInvoiceStats(),
       getActiveClientProjectsCount(),
-      getWaitingChatThreadCount(),
+      getUnreadChatThreadCount(),
       getUnreadEmailCount(),
     ]);
     return {
       newInquiriesCount,
       overdueInvoicesCount: invoiceStats.overdueCount,
       activeProjectsCount,
-      waitingChatCount,
+      unreadChatCount,
       unreadEmailCount,
     };
   },
@@ -50,7 +50,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         newInquiriesCount={counts.newInquiriesCount}
         overdueInvoicesCount={counts.overdueInvoicesCount}
         activeProjectsCount={counts.activeProjectsCount}
-        waitingChatCount={counts.waitingChatCount}
+        unreadChatCount={counts.unreadChatCount}
         unreadEmailCount={counts.unreadEmailCount}
       />
       <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-10 md:overflow-y-auto md:px-10">

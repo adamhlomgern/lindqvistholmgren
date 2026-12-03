@@ -4,17 +4,18 @@ import { Card } from "@/components/ui/Card";
 import { formatRelativeSv } from "@/lib/format";
 import type { CustomerMessage } from "@/lib/types";
 
-// Only reflects unanswered messages for now — approvals/follow-ups aren't
-// built yet (Etapp 1.6), so this stays honest about what it can actually
-// detect instead of showing placeholder categories with nothing behind them.
+// Visar nya chattmeddelanden som vi inte har öppnat (inte bara att kunden
+// skrev senast — det ska inte tjata efter att man läst).
 export function CustomerNeedsAttentionCard({
   customerId,
   latestMessage,
+  unread,
 }: {
   customerId: string;
   latestMessage: CustomerMessage | undefined;
+  unread: boolean;
 }) {
-  const waitingForReply = latestMessage?.authorRole === "customer";
+  const waitingForReply = unread && latestMessage?.authorRole === "customer";
 
   return (
     <Card>
@@ -27,7 +28,7 @@ export function CustomerNeedsAttentionCard({
         >
           <MessageSquareText size={16} className="mt-0.5 shrink-0 text-coral" />
           <div className="min-w-0">
-            <p className="text-sm font-medium text-coral">Obesvarat meddelande från {latestMessage.authorLabel}</p>
+            <p className="text-sm font-medium text-coral">Nytt meddelande från {latestMessage.authorLabel}</p>
             <p className="mt-0.5 line-clamp-1 text-sm text-fg-muted">
               {latestMessage.body || (latestMessage.attachment ? "📷 Bild" : "")}
             </p>

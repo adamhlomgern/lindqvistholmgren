@@ -28,6 +28,8 @@ type NavItem = {
   icon: LucideIcon;
   badge?: number;
   badgeAccent?: "emerald" | "coral" | "sky";
+  // Liten prick utan siffra (t.ex. olästa chattmeddelanden).
+  dot?: boolean;
 };
 type SubNavItem = { href: string; label: string };
 type NavGroup = { label: string; items: NavItem[] };
@@ -58,7 +60,7 @@ type SidebarProps = {
   newInquiriesCount: number;
   overdueInvoicesCount: number;
   activeProjectsCount: number;
-  waitingChatCount: number;
+  unreadChatCount: number;
   unreadEmailCount: number;
 };
 
@@ -68,7 +70,7 @@ export function AdminSidebar({
   newInquiriesCount,
   overdueInvoicesCount,
   activeProjectsCount,
-  waitingChatCount,
+  unreadChatCount,
   unreadEmailCount,
 }: SidebarProps) {
   const pathname = usePathname();
@@ -104,10 +106,11 @@ export function AdminSidebar({
           href: "/admin/inkorg",
           label: "Inkorg",
           icon: Inbox,
-          // Mejl och kundchatt är olika system men delar en nav-post — badgen
-          // är summan, så "något väntar i Inkorg" alltid stämmer oavsett flik.
-          badge: waitingChatCount + unreadEmailCount || undefined,
+          // Siffran är olästa mejl. Kundchatten visar bara en prick, och bara
+          // när kunden skrivit något vi inte har öppnat (inte "obesvarat").
+          badge: unreadEmailCount || undefined,
           badgeAccent: "coral",
+          dot: unreadChatCount > 0,
         },
       ],
     },
@@ -140,7 +143,7 @@ export function AdminSidebar({
   const currentLabel = allRoutes.find((item) => isActive(pathname, item.href))?.label ?? "Admin";
   // Same count as the Inkorg badge — lets the collapsed mobile bar hint at
   // new mail/chat without the admin having to open the menu first.
-  const hasNewInboxActivity = waitingChatCount + unreadEmailCount > 0;
+  const hasNewInboxActivity = unreadChatCount + unreadEmailCount > 0;
 
   useEffect(() => {
     if (!open) return;
@@ -360,11 +363,14 @@ function NavLink({
         <Icon size={size === "sm" ? 18 : 20} strokeWidth={2} />
         {item.label}
       </span>
-      {!!item.badge && (
-        <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeAccentClasses[item.badgeAccent ?? "emerald"]}`}
-        >
-          {item.badge}
+      {(!!item.badge || item.dot) && (
+        <span className="flex items-center gap-1.5">
+          {item.dot && <span aria-label="Olästa chattmeddelanden" className="h-2 w-2 rounded-full bg-coral" />}
+          {!!item.badge && (
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeAccentClasses[item.badgeAccent ?? "emerald"]}`}>
+              {item.badge}
+            </span>
+          )}
         </span>
       )}
     </Link>

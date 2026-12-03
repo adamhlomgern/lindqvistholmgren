@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getCustomerMessages } from "@/lib/data/customer-messages";
+import { after } from "next/server";
+import { getCustomerMessages, markChatReadByAdmin } from "@/lib/data/customer-messages";
 import { getEmailsForCustomer } from "@/lib/data/emails";
 import { CustomerMessagesCard } from "@/components/admin/CustomerMessagesCard";
 import { Card } from "@/components/ui/Card";
@@ -10,6 +11,7 @@ type Props = { params: Promise<{ id: string }> };
 export default async function CustomerMessagesTab({ params }: Props) {
   const { id } = await params;
   const [messages, emails] = await Promise.all([getCustomerMessages(id), getEmailsForCustomer(id)]);
+  after(() => markChatReadByAdmin(id));
 
   return (
     <div className="flex flex-col gap-10">

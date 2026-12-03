@@ -1,6 +1,6 @@
 import { getCustomerById } from "@/lib/data/customers";
 import { getClientProjectsByCustomerId } from "@/lib/data/client-projects";
-import { getCustomerMessages } from "@/lib/data/customer-messages";
+import { getCustomerMessages, hasUnreadChat } from "@/lib/data/customer-messages";
 import { getRecentMaterialItems } from "@/lib/data/material";
 import { getCustomerMemberStatusCounts } from "@/lib/data/customer-members";
 import { buildCustomerActivity } from "@/lib/data/customer-activity";
@@ -44,6 +44,7 @@ export default async function CustomerOverviewTab({ params, searchParams }: Prop
     .filter((project) => project.status !== "klar")
     .sort((a, b) => activeStatusOrder.indexOf(a.status) - activeStatusOrder.indexOf(b.status));
   const latestMessage = messages[messages.length - 1];
+  const unreadChat = await hasUnreadChat(id);
   const activity = buildCustomerActivity(id, messages, materials);
 
   return (
@@ -56,7 +57,7 @@ export default async function CustomerOverviewTab({ params, searchParams }: Prop
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
-          <CustomerNeedsAttentionCard customerId={id} latestMessage={latestMessage} />
+          <CustomerNeedsAttentionCard customerId={id} latestMessage={latestMessage} unread={unreadChat} />
           <CustomerActiveProjectsCard projects={activeProjects} />
           <div className="grid gap-6 sm:grid-cols-2">
             <CustomerMessagesPreviewCard customerId={id} messages={messages} />

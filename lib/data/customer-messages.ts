@@ -112,6 +112,8 @@ export async function getUnreadMessageCount(customerId: string, lastReadAt: stri
 
 
 export type CustomerMessageThread = {
+  // Kunden har skrivit något efter att vi senast öppnade chatten.
+  unread: boolean;
   customerId: string;
   customerName: string;
   latestMessage: CustomerMessage;
@@ -134,10 +136,13 @@ export async function getMessageThreadsForAdmin(): Promise<CustomerMessageThread
     return [];
   }
 
+  const readAt = await getChatReadMap();
   const threads = new Map<string, CustomerMessageThread>();
+  const latestFromCustomer = new Map<string, string>();
   for (const row of (data ?? []) as (CustomerMessageRow & {
     customer: { id: string; name: string; company: string | null } | null;
   })[]) {
+    if (row.author_role === "customer" && !latestFromCustomer.has(row.customer_id)) latestFromCustomer.set(row.customer_id, row.created_at);
     const existing = threads.get(row.customer_id);
     if (existing) {
       existing.messageCount += 1;
@@ -148,8 +153,10 @@ export async function getMessageThreadsForAdmin(): Promise<CustomerMessageThread
       customerName: row.customer?.company || row.customer?.name || "Okänd kund",
       latestMessage: toCustomerMessage(row),
       messageCount: 1,
+      unread: false,
     });
   }
+  for (const thread of threads.values()) thread.unread = isUnread(latestFromCustomer.get(thread.customerId), readAt, thread.customerId);
 
   const withUrls = await withAttachmentUrls(
     supabase,
@@ -158,29 +165,55 @@ export async function getMessageThreadsForAdmin(): Promise<CustomerMessageThread
   return Array.from(threads.values()).map((thread, i) => ({ ...thread, latestMessage: withUrls[i] }));
 }
 
-// Cheap version of the same "latest message per customer" logic, used for
-// the sidebar badge — that one runs on every single admin navigation (it's
-// fetched in the root admin layout), so it skips the customer join and only
-// pulls the two columns it actually needs instead of getMessageThreadsForAdmin's
-// full rows.
-export async function getWaitingChatThreadCount(): Promise<number> {
+// När vi senast öppnade varje kunds chatt (customers.admin_read_at). null
+// om kolumnen saknas (migrationen 2026-12-03-chat-admin-read.sql inte körd) —
+// då visas inga notiser alls hellre än felaktiga.
+async function getChatReadMap(): Promise<Map<string, string | null> | null> {
   const supabase = createServiceRoleClient();
-  const { data, error } = await supabase
-    .from("customer_messages")
-    .select("customer_id, author_role")
-    .order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("customers").select("id, admin_read_at");
+  if (error) return null;
+  return new Map((data ?? []).map((row: { id: string; admin_read_at: string | null }) => [row.id, row.admin_read_at]));
+}
 
+function isUnread(latestCustomerMessageAt: string | undefined, readAt: Map<string, string | null> | null, customerId: string) {
+  if (!latestCustomerMessageAt || !readAt) return false;
+  const seen = readAt.get(customerId);
+  return !seen || new Date(latestCustomerMessageAt).getTime() > new Date(seen).getTime();
+}
+
+// Antal kunder med chattmeddelanden vi inte har öppnat. Används för pricken
+// i sidomenyn, som hämtas vid varje navigering — därför bara två kolumner.
+export async function getUnreadChatThreadCount(): Promise<number> {
+  const supabase = createServiceRoleClient();
+  const [{ data, error }, readAt] = await Promise.all([
+    supabase.from("customer_messages").select("customer_id, created_at").eq("author_role", "customer").order("created_at", { ascending: false }),
+    getChatReadMap(),
+  ]);
   if (error) {
-    console.error("[getWaitingChatThreadCount] Supabase-fråga misslyckades", error);
+    console.error("[getUnreadChatThreadCount] Supabase-fråga misslyckades", error);
     return 0;
   }
+  const latest = new Map<string, string>();
+  for (const row of data ?? []) if (!latest.has(row.customer_id)) latest.set(row.customer_id, row.created_at);
+  let unread = 0;
+  for (const [customerId, at] of latest) if (isUnread(at, readAt, customerId)) unread += 1;
+  return unread;
+}
 
-  const seen = new Set<string>();
-  let waiting = 0;
-  for (const row of data ?? []) {
-    if (seen.has(row.customer_id)) continue;
-    seen.add(row.customer_id);
-    if (row.author_role === "customer") waiting += 1;
-  }
-  return waiting;
+// Har kunden skrivit något vi inte har öppnat? (kundkortets översikt)
+export async function hasUnreadChat(customerId: string): Promise<boolean> {
+  const supabase = createServiceRoleClient();
+  const [{ data }, { data: customer, error }] = await Promise.all([
+    supabase.from("customer_messages").select("created_at").eq("customer_id", customerId).eq("author_role", "customer").order("created_at", { ascending: false }).limit(1),
+    supabase.from("customers").select("admin_read_at").eq("id", customerId).maybeSingle(),
+  ]);
+  if (error || !data?.[0]) return false;
+  return !customer?.admin_read_at || new Date(data[0].created_at).getTime() > new Date(customer.admin_read_at).getTime();
+}
+
+// Markera kundens chatt som läst (när vi öppnar den eller svarar).
+export async function markChatReadByAdmin(customerId: string) {
+  const supabase = createServiceRoleClient();
+  const { error } = await supabase.from("customers").update({ admin_read_at: new Date().toISOString() }).eq("id", customerId);
+  if (error && !/admin_read_at|column|schema cache/i.test(error.message)) console.error("[markChatReadByAdmin]", error);
 }
