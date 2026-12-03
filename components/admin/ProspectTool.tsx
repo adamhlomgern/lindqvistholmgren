@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   Check,
   Copy,
+  Download,
   ExternalLink,
   Eye,
   Loader2,
@@ -19,8 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { prospectStatusLabels, prospectStatuses, type Prospect, type ProspectStatus } from "@/lib/prospects/types";
-import { prospectEmail } from "@/lib/prospects/email";
-import { deleteProspect, prospectToInquiry, updateProspect } from "@/lib/actions/prospects";
+import { prospectEmail, type ReportDelivery } from "@/lib/prospects/email";
+import { deleteProspect, prospectToInquiry, sendProspectEmail, updateProspect } from "@/lib/actions/prospects";
 import { actionPlan } from "@/lib/site-audit/analyze";
 import { scoreTone } from "@/components/tools/audit/ui";
 
@@ -36,8 +37,9 @@ const statusTone: Record<ProspectStatus, string> = {
 type Job = { url: string; state: "kö" | "kör" | "klar" | "fel"; error?: string };
 
 // Utskick: klistra in sajter, kör Hemsidekollen på alla, och skicka ett
-// personligt mejl med länk till rapporten (från er egen mejl, aldrig
-// automatiskt). Ser när företaget öppnat rapporten.
+// personligt mejl med rapporten som länk, PDF eller båda. Skicka direkt
+// härifrån eller från ert eget mejlprogram; inget går iväg automatiskt.
+// Med länk syns det när företaget öppnat rapporten.
 export function ProspectTool({ initial, loadError }: { initial: Prospect[]; loadError: string | null }) {
   const [prospects, setProspects] = useState(initial);
   const [input, setInput] = useState("");
@@ -267,15 +269,35 @@ function ProspectDrawer({
   onRemove: () => void;
 }) {
   const reportUrl = `${SITE}/rapport/${p.token}`;
-  const draft = prospectEmail({ result: p.result, company: p.company, reportUrl, sender });
+  const [delivery, setDelivery] = useState<ReportDelivery>("lank");
+  const draft = prospectEmail({ result: p.result, company: p.company, reportUrl, sender, delivery });
   const [subject, setSubject] = useState(draft.subject);
   const [body, setBody] = useState(draft.body);
   const [email, setEmail] = useState(p.email ?? "");
   const [company, setCompany] = useState(p.company ?? "");
   const [notes, setNotes] = useState(p.notes ?? "");
   const [copied, setCopied] = useState(false);
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
+  const [sending, startSend] = useTransition();
+  // Byter man avsändare eller sätt att skicka skrivs utkastet om.
+  function redraft(next: { sender?: "Ada" | "Malin"; delivery?: ReportDelivery }) {
+    const d = prospectEmail({ result: p.result, company: company || p.company, reportUrl, sender: next.sender ?? sender, delivery: next.delivery ?? delivery });
+    setSubject(d.subject);
+    setBody(d.body);
+  }
+  function sendNow() {
+    setError(null);
+    startSend(async () => {
+      const r = await sendProspectEmail(p.id, { to: email, subject, body, sender, attachPdf: delivery !== "lank" });
+      if (r.error) setError(r.error);
+      else {
+        setSent(true);
+        onPatch({ email, status: p.status === "ny" ? "kontaktad" : p.status, contactedAt: p.contactedAt ?? new Date().toISOString() });
+      }
+    });
+  }
   const router = useRouter();
 
   function save(patch: Parameters<typeof updateProspect>[1]) {
@@ -356,9 +378,7 @@ function ProspectDrawer({
                     type="button"
                     onClick={() => {
                       setSender(n);
-                      const d = prospectEmail({ result: p.result, company: company || p.company, reportUrl, sender: n });
-                      setSubject(d.subject);
-                      setBody(d.body);
+                      redraft({ sender: n });
                     }}
                     className={`rounded-full px-3 py-1 text-xs font-medium ${sender === n ? "bg-fg text-canvas" : "text-fg-muted"}`}
                   >
@@ -367,16 +387,56 @@ function ProspectDrawer({
                 ))}
               </div>
             </div>
-            <input value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Ämne" className="mt-3 h-10 w-full rounded-lg bg-surface-sunken px-3 text-sm font-medium ring-1 ring-inset ring-line focus:outline-none focus:ring-2 focus:ring-primary" />
+            <div className="mt-3">
+              <p className="text-xs font-semibold uppercase tracking-label text-fg-subtle">Rapporten skickas som</p>
+              <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    ["lank", "Länk", "Ni ser när de öppnar"],
+                    ["pdf", "Bifogad PDF", "Inget att klicka på"],
+                    ["bada", "Båda", "PDF och länk"],
+                  ] as const
+                ).map(([v, label, hint]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => {
+                      setDelivery(v);
+                      redraft({ delivery: v });
+                    }}
+                    className={`rounded-xl px-3 py-2 text-left ring-1 ${delivery === v ? "bg-pine-50 ring-pine-300" : "bg-surface ring-line hover:ring-line-strong"}`}
+                  >
+                    <span className="block text-sm font-medium text-fg">{label}</span>
+                    <span className="block text-[11px] text-fg-muted">{hint}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Ämne" className="mt-4 h-10 w-full rounded-lg bg-surface-sunken px-3 text-sm font-medium ring-1 ring-inset ring-line focus:outline-none focus:ring-2 focus:ring-primary" />
             <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={16} aria-label="Mejltext" className="mt-2 w-full resize-y rounded-lg bg-surface-sunken px-3 py-2.5 text-sm leading-relaxed ring-1 ring-inset ring-line focus:outline-none focus:ring-2 focus:ring-primary" />
+            {sent ? (
+              <p className="mt-3 flex items-center gap-2 rounded-xl bg-pine-50 px-4 py-2.5 text-sm font-medium text-pine-900 ring-1 ring-pine-100">
+                <Check size={16} />
+                Skickat till {email}. Svar hamnar i info@.
+              </p>
+            ) : null}
             <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => confirm(`Skicka mejlet till ${email} nu?`) && sendNow()}
+                disabled={!email || sending}
+                className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
+              >
+                {sending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+                {sent ? "Skicka igen" : "Skicka nu"}
+              </button>
               <a
                 href={mailto}
                 onClick={() => p.status === "ny" && mark("kontaktad")}
-                className={`inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover ${email ? "" : "pointer-events-none opacity-50"}`}
+                className={`inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong ${email ? "" : "pointer-events-none opacity-50"}`}
               >
-                <Send size={15} />
-                Öppna i mejlprogrammet
+                <Mail size={15} />
+                Mejlprogrammet
               </a>
               <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong">
                 {copied ? <Check size={15} className="text-pine-700" /> : <Copy size={15} />}
@@ -386,8 +446,14 @@ function ProspectDrawer({
                 <Eye size={15} />
                 Se rapporten
               </a>
+              <a href={`/api/admin/utskick/${p.id}/pdf`} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong">
+                <Download size={15} />
+                PDF
+              </a>
             </div>
-            <p className="mt-2 text-xs text-fg-subtle">&ldquo;Öppna i mejlprogrammet&rdquo; markerar företaget som kontaktat. Skickar ni från Gmail, kopiera texten i stället.</p>
+            <p className="mt-2 text-xs text-fg-subtle">
+              &ldquo;Skicka nu&rdquo; skickar ett vanligt mejl från {sender} med {delivery === "lank" ? "länken" : "PDF:en bifogad"}. Använder ni mejlprogrammet eller kopierar texten{delivery !== "lank" ? ", ladda ner PDF:en och bifoga den själva" : ""}.
+            </p>
           </div>
 
           <label className="block">
@@ -437,7 +503,7 @@ function ProspectDrawer({
           {error && <p className="text-sm text-red-700">{error}</p>}
           <p className="flex items-center gap-1.5 text-xs text-fg-subtle">
             <Mail size={12} />
-            Inget skickas automatiskt. Ni bestämmer alltid själva.
+            Inget skickas automatiskt. Ni trycker alltid själva.
           </p>
         </div>
       </aside>

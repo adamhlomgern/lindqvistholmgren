@@ -2,21 +2,10 @@
 
 import { useState, useTransition } from "react";
 import Image from "next/image";
-import { CalendarClock, Check, CheckCircle2, Download, Loader2, Mail, Phone, XCircle } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, CheckCircle2, Download, Loader2, Mail, Phone, Quote, XCircle } from "lucide-react";
 import { respondToOffer } from "@/lib/actions/offers";
 import { contactInfo } from "@/lib/data/site-info";
-import {
-  isExpired,
-  money,
-  offerTotals,
-  sectionSum,
-  textBlocks,
-  VAT,
-  type Offer,
-  type OfferSection,
-} from "@/lib/offers/model";
-
-const avatars: Record<string, string> = { Ada: "/images/email/ada.png", Malin: "/images/email/malin.png" };
+import { chapters, contactAvatars as avatars, isExpired, money, offerTotals, sectionSum, textBlocks, VAT, type Offer, type OfferSection } from "@/lib/offers/model";
 
 function Text({ body }: { body: string }) {
   return (
@@ -39,9 +28,110 @@ function Text({ body }: { body: string }) {
   );
 }
 
-function SectionView({ section: s, selected, toggle, locked, exVat }: { section: OfferSection; selected: string[]; toggle: (id: string) => void; locked: boolean; exVat: boolean }) {
-  const heading = <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-fg">{s.title}</h2>;
+function SectionView({ section: s, number, selected, toggle, locked, exVat }: { section: OfferSection; number?: string; selected: string[]; toggle: (id: string) => void; locked: boolean; exVat: boolean }) {
+  const heading = s.title ? <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-fg">{s.title}</h2> : null;
   switch (s.type) {
+    case "sidbrytning":
+      return null;
+    case "kapitel":
+      return (
+        <section id={`kapitel-${number}`} className="scroll-mt-16 border-t border-line-strong pt-10 first:border-0 first:pt-0 print:break-before-page">
+          <p className="font-display text-sm font-semibold tracking-label text-plum-700">{number}</p>
+          <h2 className="mt-1 font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-4xl">{s.title}</h2>
+          {s.lead && <p className="mt-3 max-w-2xl text-lg leading-relaxed text-fg-muted">{s.lead}</p>}
+        </section>
+      );
+    case "nyckeltal":
+      return (
+        <section className="break-inside-avoid">
+          {heading}
+          <dl className={`grid gap-3 ${heading ? "mt-4" : ""} ${s.items.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"} ${s.items.length === 4 ? "lg:grid-cols-4" : ""}`}>
+            {s.items.map((it) => (
+              <div key={it.id} className="rounded-2xl bg-pine-50 p-5 ring-1 ring-pine-100">
+                <dt className="font-display text-3xl font-semibold tracking-[-0.02em] text-pine-900">{it.value}</dt>
+                <dd className="mt-1 text-sm text-pine-800/80">{it.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      );
+    case "case":
+      return (
+        <section>
+          {heading}
+          <div className={`grid gap-4 ${heading ? "mt-4" : ""} ${s.cases.length > 1 ? "sm:grid-cols-2" : ""}`}>
+            {s.cases.map((c) => (
+              <a key={c.slug} href={`/projekt/${c.slug}`} target="_blank" rel="noreferrer" className="group break-inside-avoid overflow-hidden rounded-3xl bg-surface ring-1 ring-line hover:ring-line-strong">
+                {c.image && (
+                  // eslint-disable-next-line @next/next/no-img-element -- bild sparad i offerten
+                  <img src={c.image} alt="" className="aspect-[16/9] w-full object-cover" />
+                )}
+                <div className="p-5">
+                  <p className="text-xs font-semibold uppercase tracking-label text-fg-subtle">{c.client}</p>
+                  <p className="mt-1 font-display text-lg font-semibold leading-snug text-fg">{c.title}</p>
+                  {c.summary && <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-fg-muted">{c.summary}</p>}
+                  {c.stats.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                      {c.stats.map((st) => (
+                        <p key={st.label} className="text-sm">
+                          <span className="font-display font-semibold text-pine-800">{st.value}</span> <span className="text-fg-muted">{st.label}</span>
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary print:hidden">
+                    Se caset <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    case "citat":
+      return (
+        <figure className="break-inside-avoid rounded-3xl bg-surface p-6 ring-1 ring-line sm:p-8">
+          {heading && <div className="mb-3">{heading}</div>}
+          <Quote size={28} className="text-lilac-400" aria-hidden />
+          <blockquote className="mt-3 font-display text-xl leading-snug tracking-[-0.01em] text-fg sm:text-2xl">{s.quote}</blockquote>
+          <figcaption className="mt-5 flex items-center gap-3">
+            {s.avatar && (
+              // eslint-disable-next-line @next/next/no-img-element -- bild sparad i offerten
+              <img src={s.avatar} alt="" className="h-11 w-11 rounded-full object-cover" />
+            )}
+            <span>
+              <span className="block font-medium text-fg">{s.name}</span>
+              <span className="block text-sm text-fg-muted">{s.role}</span>
+            </span>
+          </figcaption>
+        </figure>
+      );
+    case "bild":
+      if (!s.url) return null;
+      return (
+        <figure className={`break-inside-avoid ${s.size === "medel" ? "mx-auto max-w-xl" : ""}`}>
+          {heading && <div className="mb-4">{heading}</div>}
+          {/* eslint-disable-next-line @next/next/no-img-element -- bild sparad i offerten */}
+          <img src={s.url} alt={s.caption || ""} className="w-full rounded-3xl object-cover ring-1 ring-line" />
+          {s.caption && <figcaption className="mt-2 text-center text-sm text-fg-muted">{s.caption}</figcaption>}
+        </figure>
+      );
+    case "nasta-steg":
+      return (
+        <section className="break-inside-avoid rounded-3xl bg-pine-900 p-6 text-white sm:p-8">
+          {s.title && <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">{s.title}</h2>}
+          <ol className="mt-4 space-y-3">
+            {textBlocks(s.body)
+              .flatMap((b) => (b.kind === "ul" ? b.items : [b.text]))
+              .map((line, i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 font-display text-sm font-semibold text-lilac-300">{i + 1}</span>
+                  <span className="pt-0.5 leading-relaxed text-white/90">{line}</span>
+                </li>
+              ))}
+          </ol>
+        </section>
+      );
     case "text":
     case "villkor":
       return (
@@ -127,6 +217,7 @@ function SectionView({ section: s, selected, toggle, locked, exVat }: { section:
               </tfoot>
             </table>
           </div>
+          {s.note && <p className="mt-2 text-sm text-fg-muted">{s.note}</p>}
         </section>
       );
     case "tillval":
@@ -167,7 +258,8 @@ function SectionView({ section: s, selected, toggle, locked, exVat }: { section:
 
 // Offerten som kunden ser: ett dokument med försättsblad, blocken i den
 // ordning de lagts upp, en summering som räknar med valda tillval, och
-// godkänn/tacka nej. Kan sparas som PDF via webbläsarens utskrift.
+// godkänn/tacka nej. PDF:en (samma innehåll, egen layout) laddas ner från
+// /offert/[token]/pdf.
 export function OfferView({ offer, preview = false }: { offer: Offer; preview?: boolean }) {
   const answered = offer.status === "godkand" || offer.status === "nekad";
   const expired = isExpired(offer);
@@ -183,6 +275,9 @@ export function OfferView({ offer, preview = false }: { offer: Offer; preview?: 
   const { oneTime, monthly } = offerTotals(offer.sections, selected);
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const contact = offer.contactPerson && avatars[offer.contactPerson.split(" ")[0]] ? offer.contactPerson.split(" ")[0] : null;
+  const toc = chapters(offer.sections);
+  const chapterNo = new Map(toc.map((c) => [c.id, c.number]));
+  const pdfHref = `/offert/${offer.token}/pdf${selected.length && !answered ? `?tillval=${selected.join(",")}` : ""}`;
   const date = new Date(offer.sentAt ?? offer.createdAt).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" });
 
   function submit(accept: boolean) {
@@ -198,51 +293,53 @@ export function OfferView({ offer, preview = false }: { offer: Offer; preview?: 
 
   return (
     <div className="min-h-screen bg-canvas print:bg-white">
-      {preview && (
-        <div className="sticky top-0 z-30 bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-900 print:hidden">
-          Förhandsvisning. Så här ser kunden offerten. Inget registreras när ni tittar.
-        </div>
-      )}
+      {preview && <div className="sticky top-0 z-30 bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-900 print:hidden">Förhandsvisning. Så här ser kunden offerten. Inget registreras när ni tittar.</div>}
       <header className="tone-pine print:bg-[#06301f]">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <Image src="/images/email/logo-on-dark.png" alt="Lindqvist / Holmgren" width={137} height={48} className="h-9 w-auto" priority />
           <div className="flex items-center gap-2 print:hidden">
-            <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-sm font-medium hover:bg-white/15">
+            <a href={pdfHref} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-sm font-medium backdrop-blur hover:bg-white/15">
               <Download size={15} />
-              Spara som PDF
-            </button>
+              Ladda ner PDF
+            </a>
           </div>
         </div>
-        <div className="mx-auto max-w-5xl px-5 pb-12 pt-6 sm:px-8 sm:pb-16">
-          <p className="text-sm text-fg-muted">
-            Offert {offer.number} · {date}
-          </p>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">{offer.title}</h1>
-          <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="text-xs uppercase tracking-label text-fg-muted">Till</p>
-              <p className="mt-1 text-lg font-medium">{offer.customerCompany || offer.customerName}</p>
-              {offer.customerCompany && offer.customerName && <p className="text-fg-muted">{offer.customerName}</p>}
-            </div>
-            {offer.contactPerson && (
-              <div className="flex items-center gap-3">
-                {contact && (
-                  <span className="relative h-11 w-11 overflow-hidden rounded-full ring-2 ring-white/20">
-                    <Image src={avatars[contact]} alt={contact} fill sizes="44px" className="object-cover" />
-                  </span>
-                )}
-                <div>
-                  <p className="text-xs uppercase tracking-label text-fg-muted">Er kontakt</p>
-                  <p className="font-medium">{offer.contactPerson}, Lindqvist / Holmgren</p>
-                </div>
+        <div className={`mx-auto max-w-5xl px-5 pb-12 pt-6 sm:px-8 sm:pb-16 ${offer.coverImage ? "grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12" : ""}`}>
+          {offer.coverImage && (
+            // eslint-disable-next-line @next/next/no-img-element -- försättsbild vald i offerten
+            <img src={offer.coverImage} alt="" className="aspect-[4/3] w-full rounded-3xl object-cover shadow-pop ring-1 ring-white/10 lg:order-2" />
+          )}
+          <div className="min-w-0">
+            <p className="text-sm text-fg-muted">
+              Offert {offer.number} · {date}
+            </p>
+            <h1 className="mt-2 max-w-3xl font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">{offer.title}</h1>
+            <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="text-xs uppercase tracking-label text-fg-muted">Till</p>
+                <p className="mt-1 text-lg font-medium">{offer.customerCompany || offer.customerName}</p>
+                {offer.customerCompany && offer.customerName && <p className="text-fg-muted">{offer.customerName}</p>}
               </div>
-            )}
-            {offer.validUntil && (
-              <p className={`flex items-center gap-1.5 text-sm ${expired ? "text-amber-300" : "text-fg-muted"}`}>
-                <CalendarClock size={15} />
-                {expired ? "Giltighetstiden har gått ut" : `Giltig till ${new Date(offer.validUntil).toLocaleDateString("sv-SE", { day: "numeric", month: "long" })}`}
-              </p>
-            )}
+              {offer.contactPerson && (
+                <div className="flex items-center gap-3">
+                  {contact && (
+                    <span className="relative h-11 w-11 overflow-hidden rounded-full ring-2 ring-white/20">
+                      <Image src={avatars[contact]} alt={contact} fill sizes="44px" className="object-cover" />
+                    </span>
+                  )}
+                  <div>
+                    <p className="text-xs uppercase tracking-label text-fg-muted">Er kontakt</p>
+                    <p className="font-medium">{offer.contactPerson}, Lindqvist / Holmgren</p>
+                  </div>
+                </div>
+              )}
+              {offer.validUntil && (
+                <p className={`flex items-center gap-1.5 text-sm ${expired ? "text-amber-300" : "text-fg-muted"}`}>
+                  <CalendarClock size={15} />
+                  {expired ? "Giltighetstiden har gått ut" : `Giltig till ${new Date(offer.validUntil).toLocaleDateString("sv-SE", { day: "numeric", month: "long" })}`}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -254,8 +351,23 @@ export function OfferView({ offer, preview = false }: { offer: Offer; preview?: 
               <Text body={offer.intro} />
             </div>
           )}
+          {toc.length >= 3 && (
+            <nav aria-label="Innehåll" className="rounded-3xl bg-surface p-6 ring-1 ring-line">
+              <p className="text-xs font-semibold uppercase tracking-label text-fg-subtle">Innehåll</p>
+              <ol className="mt-3 grid gap-x-8 sm:grid-cols-2">
+                {toc.map((c) => (
+                  <li key={c.id}>
+                    <a href={`#kapitel-${c.number}`} className="flex items-baseline gap-3 border-b border-line py-2.5 text-fg hover:text-primary">
+                      <span className="font-display text-sm font-semibold text-plum-700">{c.number}</span>
+                      <span className="font-medium">{c.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
           {offer.sections.map((s) => (
-            <SectionView key={s.id} section={s} selected={selected} toggle={toggle} locked={locked} exVat={offer.pricesExVat} />
+            <SectionView key={s.id} section={s} number={chapterNo.get(s.id)} selected={selected} toggle={toggle} locked={locked} exVat={offer.pricesExVat} />
           ))}
         </div>
 
@@ -268,7 +380,8 @@ export function OfferView({ offer, preview = false }: { offer: Offer; preview?: 
                   <div>
                     <p className="font-display text-3xl font-semibold tracking-[-0.02em] text-fg">{money(oneTime)}</p>
                     <p className="text-sm text-fg-muted">
-                      engångskostnad{offer.pricesExVat ? ` ex. moms (${money(oneTime * (1 + VAT))} inkl.)` : " inkl. moms"}
+                      engångskostnad
+                      {offer.pricesExVat ? ` ex. moms (${money(oneTime * (1 + VAT))} inkl.)` : " inkl. moms"}
                     </p>
                   </div>
                 )}
@@ -290,7 +403,8 @@ export function OfferView({ offer, preview = false }: { offer: Offer; preview?: 
                   <p className="flex items-start gap-2 font-medium text-pine-800">
                     <CheckCircle2 size={20} className="shrink-0" />
                     <span>
-                      Godkänd{offer.acceptedBy || name ? ` av ${offer.acceptedBy || name}` : ""}. Tack! Vi hör av oss om nästa steg.
+                      Godkänd
+                      {offer.acceptedBy || name ? ` av ${offer.acceptedBy || name}` : ""}. Tack! Vi hör av oss om nästa steg.
                     </span>
                   </p>
                 ) : status === "nekad" ? (
@@ -302,12 +416,24 @@ export function OfferView({ offer, preview = false }: { offer: Offer; preview?: 
                   <p className="text-sm text-fg-muted">Här kan kunden godkänna eller tacka nej.</p>
                 ) : mode === "accept" ? (
                   <div className="space-y-3">
-                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ert namn" aria-label="Ert namn" className="h-11 w-full rounded-xl bg-surface px-3.5 text-sm ring-1 ring-inset ring-line-strong focus:outline-none focus:ring-2 focus:ring-primary" />
+                    <input
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Ert namn"
+                      aria-label="Ert namn"
+                      className="h-11 w-full rounded-xl bg-surface px-3.5 text-sm ring-1 ring-inset ring-line-strong focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
                     <label className="flex items-start gap-2.5 text-sm text-fg">
                       <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-primary)]" />
-                      Jag godkänner offerten{selected.length ? " med valda tillval" : ""} och villkoren, och har rätt att göra det för {offer.customerCompany || "företaget"}.
+                      Jag godkänner offerten
+                      {selected.length ? " med valda tillval" : ""} och villkoren, och har rätt att göra det för {offer.customerCompany || "företaget"}.
                     </label>
-                    <button type="button" disabled={!agree || name.trim().length < 2 || pending} onClick={() => submit(true)} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50">
+                    <button
+                      type="button"
+                      disabled={!agree || name.trim().length < 2 || pending}
+                      onClick={() => submit(true)}
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
+                    >
                       {pending ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
                       Godkänn offerten
                     </button>
@@ -317,8 +443,19 @@ export function OfferView({ offer, preview = false }: { offer: Offer; preview?: 
                   </div>
                 ) : mode === "decline" ? (
                   <div className="space-y-3">
-                    <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="Vill ni berätta varför? (valfritt)" className="w-full resize-none rounded-xl bg-surface px-3.5 py-2.5 text-sm ring-1 ring-inset ring-line-strong focus:outline-none focus:ring-2 focus:ring-primary" />
-                    <button type="button" disabled={pending} onClick={() => submit(false)} className="inline-flex h-10 w-full items-center justify-center rounded-full bg-fg text-sm font-medium text-canvas disabled:opacity-50">
+                    <textarea
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      rows={3}
+                      placeholder="Vill ni berätta varför? (valfritt)"
+                      className="w-full resize-none rounded-xl bg-surface px-3.5 py-2.5 text-sm ring-1 ring-inset ring-line-strong focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => submit(false)}
+                      className="inline-flex h-10 w-full items-center justify-center rounded-full bg-fg text-sm font-medium text-canvas disabled:opacity-50"
+                    >
                       Tacka nej
                     </button>
                     <button type="button" onClick={() => setMode("idle")} className="w-full text-sm text-fg-muted hover:text-fg">
@@ -327,7 +464,11 @@ export function OfferView({ offer, preview = false }: { offer: Offer; preview?: 
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <button type="button" onClick={() => setMode("accept")} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-on-primary hover:bg-primary-hover">
+                    <button
+                      type="button"
+                      onClick={() => setMode("accept")}
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-on-primary hover:bg-primary-hover"
+                    >
                       <Check size={16} />
                       Godkänn offerten
                     </button>
@@ -342,7 +483,10 @@ export function OfferView({ offer, preview = false }: { offer: Offer; preview?: 
 
             <div className="rounded-3xl bg-surface p-5 shadow-card ring-1 ring-line print:hidden">
               <p className="font-medium text-fg">Frågor om offerten?</p>
-              <p className="mt-1 text-sm text-fg-muted">Ring eller mejla{offer.contactPerson ? ` ${offer.contactPerson}` : " oss"} direkt.</p>
+              <p className="mt-1 text-sm text-fg-muted">
+                Ring eller mejla
+                {offer.contactPerson ? ` ${offer.contactPerson}` : " oss"} direkt.
+              </p>
               <div className="mt-3 flex flex-col gap-2 text-sm">
                 <a href={contactInfo.phoneHref} className="flex items-center gap-2 text-fg hover:underline">
                   <Phone size={15} className="text-pine-700" />
@@ -363,8 +507,14 @@ export function OfferView({ offer, preview = false }: { offer: Offer; preview?: 
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden print:hidden">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-display text-lg font-semibold leading-tight text-fg">{money(oneTime || monthly)}{!oneTime && monthly ? "/mån" : ""}</p>
-              <p className="truncate text-xs text-fg-muted">{oneTime && monthly ? `+ ${money(monthly)}/mån · ` : ""}{offer.pricesExVat ? "ex. moms" : "inkl. moms"}</p>
+              <p className="font-display text-lg font-semibold leading-tight text-fg">
+                {money(oneTime || monthly)}
+                {!oneTime && monthly ? "/mån" : ""}
+              </p>
+              <p className="truncate text-xs text-fg-muted">
+                {oneTime && monthly ? `+ ${money(monthly)}/mån · ` : ""}
+                {offer.pricesExVat ? "ex. moms" : "inkl. moms"}
+              </p>
             </div>
             <a href="#godkann" onClick={() => setMode("accept")} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary">
               <Check size={16} />

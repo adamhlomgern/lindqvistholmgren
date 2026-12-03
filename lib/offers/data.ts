@@ -19,6 +19,7 @@ export function toOffer(row: Record<string, unknown>): Offer {
     intro: (row.intro as string | null) ?? null,
     validUntil: (row.valid_until as string | null) ?? null,
     pricesExVat: row.prices_ex_vat !== false,
+    coverImage: (row.cover_image as string | null) ?? null,
     sections: Array.isArray(row.sections) ? (row.sections as OfferSection[]) : [],
     status: (offerStatuses as readonly string[]).includes(row.status as string) ? (row.status as OfferStatus) : "utkast",
     sentAt: (row.sent_at as string | null) ?? null,
@@ -61,4 +62,13 @@ export async function recordOfferView(offer: Offer) {
     .from("offers")
     .update({ viewed_at: new Date().toISOString(), ...(offer.status === "skickad" ? { status: "visad" } : {}) })
     .eq("id", offer.id);
+}
+
+export type SavedBlock = { id: string; name: string; section: OfferSection };
+
+export async function getSavedBlocks(): Promise<SavedBlock[]> {
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase.from("offer_blocks").select("*").order("created_at", { ascending: false });
+  if (error) return [];
+  return (data ?? []).map((r) => ({ id: r.id as string, name: r.name as string, section: r.section as OfferSection }));
 }

@@ -22,11 +22,24 @@ const nextConfig: NextConfig = {
   // PDF:er (fakturor och Hemsidekollens rapport) läser typsnitt och logga från
   // disk. De måste följa med in i serverfunktionerna, annars blir PDF:en utan
   // typsnitt eller går sönder.
+  // Nycklarna är globmönster: hakparenteser i dynamiska segment escapas.
   outputFileTracingIncludes: {
     "/api/hemsidekollen/rapport": ["./lib/pdf/fonts/**/*", "./lib/pdf/assets/**/*"],
     "/opengraph-image": ["./lib/pdf/fonts/**/*", "./public/images/email/**/*"],
-    "/admin/**/*": ["./lib/pdf/fonts/**/*", "./lib/pdf/assets/**/*", "./public/images/lindqvist-holmgren/lindqvist-holmgren-favicon.png"],
+    "/api/admin/offerter/\\[id\\]/pdf": ["./lib/pdf/fonts/**/*", "./lib/pdf/assets/**/*", "./public/images/email/**/*"],
+    "/offert/\\[token\\]/pdf": ["./lib/pdf/fonts/**/*", "./lib/pdf/assets/**/*", "./public/images/email/**/*"],
+    "/api/admin/utskick/\\[id\\]/pdf": ["./lib/pdf/fonts/**/*", "./lib/pdf/assets/**/*"],
+    "/admin/**/*": ["./lib/pdf/fonts/**/*", "./lib/pdf/assets/**/*", "./public/images/lindqvist-holmgren/lindqvist-holmgren-favicon.png", "./public/images/email/**/*"],
   },
+  // PDF-bilderna läses från public/ med en dynamisk sökväg, vilket annars
+  // drar med alla stora portfolio- och demobilder i funktionerna. De hämtas
+  // i stället från sajten när de behövs (lib/pdf/images.ts).
+  outputFileTracingExcludes: Object.fromEntries(
+    ["/offert/\\[token\\]/pdf", "/api/admin/offerter/\\[id\\]/pdf", "/api/admin/utskick/\\[id\\]/pdf", "/admin/**/*"].map((route) => [
+      route,
+      ["./public/images/portfolio-images/**/*", "./public/images/portfolio-thumbnails/**/*", "./public/images/demos/**/*"],
+    ]),
+  ),
   async redirects() {
     return [
       // Gamla WordPress-bloggen: index och kategoriarkiv finns inte kvar i

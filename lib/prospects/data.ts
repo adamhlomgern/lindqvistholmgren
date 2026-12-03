@@ -40,6 +40,13 @@ export async function getProspects(): Promise<{ prospects: Prospect[]; error: st
   return { prospects: (data ?? []).map(toProspect), error: null };
 }
 
+export async function getProspectById(id: string): Promise<Prospect | null> {
+  if (!id || id.length > 64) return null;
+  const supabase = createServiceRoleClient();
+  const { data } = await supabase.from("prospects").select("*").eq("id", id).maybeSingle();
+  return data ? toProspect(data) : null;
+}
+
 export async function getProspectByToken(token: string): Promise<Prospect | null> {
   if (!/^[A-Za-z0-9_-]{10,64}$/.test(token)) return null;
   const supabase = createServiceRoleClient();

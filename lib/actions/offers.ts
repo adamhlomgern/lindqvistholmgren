@@ -9,7 +9,8 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { sendBrandedEmail } from "@/lib/email/send";
 import { contactInfo } from "@/lib/data/site-info";
 import { isRateLimited } from "@/lib/rate-limit";
-import { money, offerTotals, templateSections, templates, type OfferSection, type TemplateId } from "@/lib/offers/model";
+import { money, offerTotals, starterSections, type OfferSection } from "@/lib/offers/model";
+import { renderOfferPdf } from "@/lib/pdf/render";
 import { getOfferByToken, OFFER_MIGRATION_HINT, toOffer } from "@/lib/offers/data";
 
 const SITE = "https://lindqvistholmgren.se";
@@ -30,10 +31,10 @@ function refresh(id?: string) {
   if (id) revalidatePath(`/admin/offerter/${id}`);
 }
 
-// Ny offert från en mall, gärna förifylld från en förfrågan i säljflödet.
-export async function createOffer(template: TemplateId, inquiryId?: string): Promise<OfferResult> {
+// Ny offert med en enkel start som byggs på fritt, gärna förifylld från en
+// förfrågan i säljflödet.
+export async function createOffer(inquiryId?: string): Promise<OfferResult> {
   const { user } = await verifySession();
-  if (!(template in templates)) return { error: "Okänd mall." };
   const supabase = createServiceRoleClient();
 
   let prefill: Record<string, unknown> = {};
@@ -50,12 +51,12 @@ export async function createOffer(template: TemplateId, inquiryId?: string): Pro
     .insert({
       token: token(),
       number: await nextNumber(supabase),
-      title: template === "litet" ? "Offert" : "Projektförslag",
+      title: "Offert",
       customer_name: "",
       contact_person: sender,
       intro: "Tack för ett trevligt samtal! Här är vårt förslag. Hör av er om något är oklart eller om ni vill ändra något.",
       valid_until: valid.toISOString().slice(0, 10),
-      sections: templateSections(template),
+      sections: starterSections(),
       ...prefill,
     })
     .select("id")
@@ -74,6 +75,7 @@ export type OfferDraft = {
   intro: string | null;
   validUntil: string | null;
   pricesExVat: boolean;
+  coverImage: string | null;
   sections: OfferSection[];
 };
 
@@ -96,6 +98,7 @@ export async function saveOffer(id: string, draft: OfferDraft): Promise<OfferRes
       intro: draft.intro?.trim().slice(0, 4000) || null,
       valid_until: draft.validUntil && /^\d{4}-\d{2}-\d{2}$/.test(draft.validUntil) ? draft.validUntil : null,
       prices_ex_vat: draft.pricesExVat,
+      cover_image: draft.coverImage?.trim().slice(0, 1000) || null,
       sections: draft.sections,
       updated_at: new Date().toISOString(),
     })
@@ -106,7 +109,7 @@ export async function saveOffer(id: string, draft: OfferDraft): Promise<OfferRes
 }
 
 // Mejlar kunden en länk till offerten (samma mejlmall som resten).
-export async function sendOffer(id: string, message: string): Promise<OfferResult> {
+export async function sendOffer(id: string, message: string, how: { link: boolean; pdf: boolean } = { link: true, pdf: false }): Promise<OfferResult> {
   const { user } = await verifySession();
   const supabase = createServiceRoleClient();
   const { data } = await supabase.from("offers").select("*").eq("id", id).maybeSingle();
@@ -116,16 +119,30 @@ export async function sendOffer(id: string, message: string): Promise<OfferResul
   const sender = offer.contactPerson || (user.user_metadata?.name as string | undefined) || "Lindqvist / Holmgren";
   const link = `${SITE}/offert/${offer.token}`;
   const { oneTime, monthly } = offerTotals(offer.sections);
+  if (!how.link && !how.pdf) return { error: "Välj länk, PDF eller båda." };
+  let pdf: Buffer | null = null;
+  if (how.pdf) {
+    try {
+      pdf = await renderOfferPdf(offer, []);
+    } catch (e) {
+      console.error("[offert] PDF misslyckades", e);
+      return { error: "PDF:en gick inte att skapa. Skicka med länk i stället." };
+    }
+  }
+  const linkText = how.link
+    ? "Offerten finns på länken nedan. Där kan ni läsa allt, välja tillval och godkänna direkt."
+    : "Offerten ligger bifogad som PDF. Godkänn genom att svara på mejlet, eller skriv under och skicka tillbaka.";
   try {
     await sendBrandedEmail({
       to: offer.customerEmail,
       subject: `Offert ${offer.number}: ${offer.title}`,
       preheader: `Här är vårt förslag${oneTime ? `, ${money(oneTime)}` : ""}${monthly ? ` + ${money(monthly)}/mån` : ""}.`,
       heading: `Här är vår offert, ${escape(offer.customerName.split(" ")[0] || "")}`.replace(/, $/, ""),
-      bodyHtml: `${message.trim() ? `<p style="margin:0 0 14px;white-space:pre-line;">${escape(message.trim())}</p>` : ""}<p style="margin:0;">Offerten <strong>${escape(offer.title)}</strong> finns på länken nedan. Där kan ni läsa allt, välja tillval och godkänna direkt. Har ni frågor, svara bara på det här mejlet.</p>`,
-      text: `${message.trim() ? `${message.trim()}\n\n` : ""}Offert ${offer.number}: ${offer.title}\n${link}\n\n${sender}, Lindqvist / Holmgren`,
-      ctaLabel: "Öppna offerten",
-      ctaUrl: link,
+      bodyHtml: `${message.trim() ? `<p style="margin:0 0 14px;white-space:pre-line;">${escape(message.trim())}</p>` : ""}<p style="margin:0;"><strong>${escape(offer.title)}</strong>. ${linkText}${how.link && how.pdf ? " Den finns också bifogad som PDF." : ""} Har ni frågor, svara bara på det här mejlet.</p>`,
+      text: `${message.trim() ? `${message.trim()}\n\n` : ""}Offert ${offer.number}: ${offer.title}\n${how.link ? link : "Bifogad som PDF."}\n\n${sender}, Lindqvist / Holmgren`,
+      ctaLabel: how.link ? "Öppna offerten" : "",
+      ctaUrl: how.link ? link : "",
+      attachments: pdf ? [{ filename: `Offert ${offer.number} - ${offer.title.replace(/[\\/:*?"<>|]/g, "")}.pdf`, content: pdf, contentType: "application/pdf" }] : undefined,
       footerHtml: `Offert ${escape(offer.number)}${offer.validUntil ? `, giltig till ${escape(offer.validUntil)}` : ""}. Frågor? Svara på mejlet eller skriv till <a href="mailto:${contactInfo.email}" style="color:#5b3a83;">${contactInfo.email}</a>.`,
       replyTo: contactInfo.email,
     });
@@ -171,6 +188,7 @@ export async function duplicateOffer(id: string): Promise<OfferResult> {
       intro: data.intro,
       valid_until: data.valid_until,
       prices_ex_vat: data.prices_ex_vat,
+      cover_image: data.cover_image ?? null,
       sections: data.sections,
     })
     .select("id")
@@ -255,4 +273,26 @@ async function notify(number: string, subject: string, html: string, id: string)
     footerHtml: `Intern notis om offert ${escape(number)}.`,
     signature: false,
   }).catch((e) => console.error("[offert] Notis kunde inte skickas", e));
+}
+
+// ---- Egna sparade block -------------------------------------------------
+
+export async function saveOfferBlock(name: string, section: OfferSection): Promise<OfferResult & { id?: string }> {
+  await verifySession();
+  const clean = name.trim().slice(0, 80);
+  if (!clean) return { error: "Ge blocket ett namn." };
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase.from("offer_blocks").insert({ name: clean, section }).select("id").single();
+  if (error) return { error: missing(error.message) ? OFFER_MIGRATION_HINT : error.message };
+  revalidatePath("/admin/offerter", "layout");
+  return { ok: true, id: data.id };
+}
+
+export async function deleteOfferBlock(id: string): Promise<OfferResult> {
+  await verifySession();
+  const supabase = createServiceRoleClient();
+  const { error } = await supabase.from("offer_blocks").delete().eq("id", id);
+  if (error) return { error: error.message };
+  revalidatePath("/admin/offerter", "layout");
+  return { ok: true };
 }

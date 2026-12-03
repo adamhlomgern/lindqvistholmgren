@@ -24,8 +24,8 @@ create table if not exists prospects (
 );
 create index if not exists prospects_status_idx on prospects (status);
 
--- Offerter (Admin → Offerter): byggs av block (sections, jsonb). Kunden ser
--- och godkänner på /offert/[token].
+-- Offerter (Admin → Offerter): byggs fritt av block (sections, jsonb). Kunden
+-- ser, laddar ner som PDF och godkänner på /offert/[token].
 create table if not exists offers (
   id uuid primary key default gen_random_uuid(),
   token text not null unique,
@@ -41,6 +41,7 @@ create table if not exists offers (
   valid_until date,
   prices_ex_vat boolean not null default true,
   sections jsonb not null default '[]'::jsonb,
+  cover_image text,
   status text not null default 'utkast',
   sent_at timestamptz,
   viewed_at timestamptz,
@@ -53,8 +54,19 @@ create table if not exists offers (
   updated_at timestamptz not null default now()
 );
 create index if not exists offers_status_idx on offers (status);
+-- Om tabellen skapades med en tidigare version av den här filen.
+alter table offers add column if not exists cover_image text;
+
+-- Egna sparade block att återanvända i nya offerter (villkor, processtext …).
+create table if not exists offer_blocks (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  section jsonb not null,
+  created_at timestamptz not null default now()
+);
 
 -- Bara servern (service role) läser och skriver. Ingen publik åtkomst via
 -- Supabase-klienten; de publika sidorna går via vår server och token.
 alter table prospects enable row level security;
 alter table offers enable row level security;
+alter table offer_blocks enable row level security;

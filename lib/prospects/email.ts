@@ -1,7 +1,9 @@
 import { actionPlan, type AuditResult } from "@/lib/site-audit/analyze";
 
-// Personligt mejlutkast till ett företag vi kört Hemsidekollen på. Skickas
-// från vår egen mejl (mailto/kopiera), aldrig automatiskt.
+// Personligt mejlutkast till ett företag vi kört Hemsidekollen på. Ni
+// skickar det själva: från systemet, eget mejlprogram eller kopierat.
+// Rapporten följer med som länk, bifogad PDF eller båda.
+export type ReportDelivery = "lank" | "pdf" | "bada";
 // Svensk genitiv: "Bergs Bygg AB:s", "Torgkrogens", "Lunds", "bergsbygg.se:s".
 export function genitive(name: string) {
   const n = name.trim();
@@ -16,11 +18,13 @@ export function prospectEmail({
   company,
   reportUrl,
   sender,
+  delivery = "lank",
 }: {
   result: AuditResult;
   company: string | null;
   reportUrl: string;
   sender: string;
+  delivery?: ReportDelivery;
 }) {
   const top = actionPlan(result).ranked.slice(0, 3);
   // Börja med något de gör bra, men bara sådant som faktiskt betyder något.
@@ -45,9 +49,11 @@ export function prospectEmail({
     top.length ? "Det här tror vi skulle ge mest effekt:" : "Vi hittade inget stort att anmärka på, snyggt!",
     ...top.map((c, i) => `${i + 1}. ${c.label}: ${c.detail}`),
     "",
-    `Hela genomgången, med förklaringar och hur man fixar varje punkt, finns här:`,
-    reportUrl,
-    "",
+    ...(delivery === "pdf"
+      ? ["Hela genomgången, med förklaringar och hur man fixar varje punkt, har jag bifogat som PDF.", ""]
+      : delivery === "bada"
+        ? ["Hela genomgången, med förklaringar och hur man fixar varje punkt, har jag bifogat som PDF. Den finns också här:", reportUrl, ""]
+        : ["Hela genomgången, med förklaringar och hur man fixar varje punkt, finns här:", reportUrl, ""]),
     "Vill ni att vi tittar på det tillsammans? 15 minuter i telefon, helt utan krav. Svara bara på det här mejlet.",
     "",
     "Vänliga hälsningar",

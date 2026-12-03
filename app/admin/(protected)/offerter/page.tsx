@@ -14,7 +14,7 @@ export default async function AdminOffersPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold text-fg">Offerter</h1>
-          <p className="mt-1 text-sm text-fg-muted">Bygg offerten av block, skicka en länk och låt kunden godkänna digitalt.</p>
+          <p className="mt-1 text-sm text-fg-muted">Bygg offerten fritt av block. Skicka som länk, PDF eller båda – kunden kan godkänna digitalt.</p>
         </div>
         <Link href="/admin/offerter/ny" className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover">
           <Plus size={16} strokeWidth={2.5} />
