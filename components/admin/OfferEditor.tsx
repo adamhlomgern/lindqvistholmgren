@@ -160,9 +160,9 @@ export function OfferEditor({ offer, cases, quotes, savedBlocks: initialBlocks }
   const coverChoices = [...new Set(cases.map((c) => c.image).filter(Boolean))].slice(0, 12);
 
   return (
-    <div>
+    <div className="pb-20 md:pb-0">
       {/* Verktygsrad */}
-      <div className="sticky top-0 z-30 -mx-4 -mt-6 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mt-10 sm:px-6 md:-top-10 md:-mx-10 md:px-10">
+      <div className="z-30 -mx-4 -mt-6 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mt-10 sm:px-6 md:sticky md:-top-10 md:-mx-10 md:px-10">
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/admin/offerter" aria-label="Tillbaka till offerter" className="flex h-8 w-8 items-center justify-center rounded-full text-fg-muted hover:bg-fg/5 hover:text-fg">
             <ArrowLeft size={17} />
@@ -175,11 +175,11 @@ export function OfferEditor({ offer, cases, quotes, savedBlocks: initialBlocks }
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {message && <span className={`text-sm ${message.kind === "ok" ? "text-pine-700" : "text-red-700"}`}>{message.text}</span>}
-          {dirty && !pending && !message && <span className="text-xs text-fg-muted">Osparade ändringar</span>}
-          <a href={`/offert/${offer.token}?forhandsvisning=1`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong">
+          {message && <span className={`w-full text-sm sm:w-auto ${message.kind === "ok" ? "text-pine-700" : "text-red-700"}`}>{message.text}</span>}
+          {dirty && !pending && !message && <span className="hidden text-xs text-fg-muted sm:inline">Osparade ändringar</span>}
+          <a href={`/offert/${offer.token}?forhandsvisning=1`} target="_blank" rel="noreferrer" aria-label="Förhandsgranska" className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong sm:px-3.5">
             <Eye size={15} />
-            Förhandsgranska
+            <span className="hidden sm:inline">Förhandsgranska</span>
           </a>
           <a
             href={`/api/admin/offerter/${offer.id}/pdf`}
@@ -189,7 +189,7 @@ export function OfferEditor({ offer, cases, quotes, savedBlocks: initialBlocks }
                 setMessage({ kind: "error", text: "Spara först, så kommer ändringarna med i PDF:en" });
               }
             }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong"
+            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong sm:px-3.5"
           >
             <Download size={15} />
             PDF
@@ -218,10 +218,10 @@ export function OfferEditor({ offer, cases, quotes, savedBlocks: initialBlocks }
         </p>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <fieldset disabled={locked} className="min-w-0">
           <div className="rounded-3xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-6">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Rubrik" className="sm:col-span-2">
                 <input value={draft.title} onChange={(e) => set("title", e.target.value)} className={`${input} font-display text-base font-semibold`} placeholder="T.ex. Ny hemsida och bokningssystem" />
               </Field>
@@ -235,7 +235,7 @@ export function OfferEditor({ offer, cases, quotes, savedBlocks: initialBlocks }
                 <input value={draft.customerEmail ?? ""} onChange={(e) => set("customerEmail", e.target.value)} className={input} placeholder="anna@ekklinik.se" type="email" />
               </Field>
               <Field label="Giltig till">
-                <input type="date" value={draft.validUntil ?? ""} onChange={(e) => set("validUntil", e.target.value || null)} className={input} />
+                <input type="date" value={draft.validUntil ?? ""} onChange={(e) => set("validUntil", e.target.value || null)} className={`${input} block min-h-[38px] min-w-0 appearance-none`} />
               </Field>
               <div>
                 <span className="text-xs font-semibold uppercase tracking-label text-fg-subtle">Från</span>
@@ -426,6 +426,18 @@ export function OfferEditor({ offer, cases, quotes, savedBlocks: initialBlocks }
           />,
           document.body,
         )}
+      {/* Mobil: Spara alltid nära till hands när något är ändrat. */}
+      {dirty && !locked && (
+        <button
+          type="button"
+          onClick={save}
+          disabled={pending}
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-fg px-6 py-3 text-sm font-semibold text-canvas shadow-pop md:hidden"
+        >
+          {pending ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+          Spara ändringar
+        </button>
+      )}
       {sendOpen && createPortal(<SendDialog offer={{ ...offer, ...draft }} onClose={() => setSendOpen(false)} />, document.body)}
     </div>
   );
@@ -752,14 +764,16 @@ function SectionBody({ section: s, onChange, cases, quotes }: { section: OfferSe
           {s.steps.map((step, i) => {
             const upd = (patch: Partial<typeof step>) => onChange({ ...s, steps: s.steps.map((x) => (x.id === step.id ? { ...x, ...patch } : x)) });
             return (
-              <div key={step.id} className="grid gap-2 rounded-xl bg-surface-sunken p-3 sm:grid-cols-[2rem_1fr_8rem_2rem]">
+              <div key={step.id} className="grid grid-cols-[2rem_minmax(0,1fr)_2rem] gap-2 rounded-xl bg-surface-sunken p-3">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pine-100 font-display text-sm font-semibold text-pine-800">{i + 1}</span>
-                <input value={step.title} onChange={(e) => upd({ title: e.target.value })} placeholder="Steg" aria-label="Steg" className={input} />
-                <input value={step.when} onChange={(e) => upd({ when: e.target.value })} placeholder="Vecka 1" aria-label="När" className={input} />
+                <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2 sm:grid-cols-[minmax(0,1fr)_8rem]">
+                  <input value={step.title} onChange={(e) => upd({ title: e.target.value })} placeholder="Steg" aria-label="Steg" className={input} />
+                  <input value={step.when} onChange={(e) => upd({ when: e.target.value })} placeholder="Vecka 1" aria-label="När" className={input} />
+                </div>
                 <button type="button" onClick={() => onChange({ ...s, steps: s.steps.filter((x) => x.id !== step.id) })} aria-label="Ta bort steget" className="flex items-center justify-center text-fg-subtle hover:text-red-700">
                   <X size={15} />
                 </button>
-                <textarea value={step.text} onChange={(e) => upd({ text: e.target.value })} rows={2} placeholder="Vad händer i det här steget?" aria-label="Beskrivning" className={`${input} resize-y sm:col-span-3 sm:col-start-2`} />
+                <textarea value={step.text} onChange={(e) => upd({ text: e.target.value })} rows={2} placeholder="Vad händer i det här steget?" aria-label="Beskrivning" className={`${input} col-span-2 col-start-2 resize-y`} />
               </div>
             );
           })}
