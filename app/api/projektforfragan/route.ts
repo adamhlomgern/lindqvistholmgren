@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import type { ProjectInquiry } from "@/lib/types";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { projectBudgets, projectCategories, projectTimelines } from "@/lib/constants";
 import { isRateLimited } from "@/lib/rate-limit";
 import { cleanPage, cleanSource } from "@/lib/inquiries/sources";
+import { sendInquiryMails } from "@/lib/inquiries/notify";
 
 function isValidInquiry(body: unknown): body is ProjectInquiry {
   if (typeof body !== "object" || body === null) return false;
@@ -98,6 +99,9 @@ export async function POST(request: NextRequest) {
       console.error("[projektförfrågan] Supabase insert misslyckades", error);
       return NextResponse.json({ error: "Kunde inte spara förfrågan" }, { status: 500 });
     }
+
+    // Notis till oss + bekräftelse till kunden, efter att svaret skickats.
+    after(() => sendInquiryMails({ ...row, source, page }));
 
     return NextResponse.json({ ok: true });
   } catch (err) {

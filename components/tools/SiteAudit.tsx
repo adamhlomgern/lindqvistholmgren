@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Globe, Loader2, Search, ShieldCheck, Swords, Users, X, Zap } from "lucide-react";
 import { trackConversion } from "@/lib/analytics";
@@ -70,8 +70,7 @@ export function SiteAudit() {
     }
   }, []);
 
-  async function run(event: FormEvent) {
-    event.preventDefault();
+  async function runFor(target: string) {
     const withRival = compare && rivalUrl.trim().length > 0;
     setLoading(true);
     setStep(0);
@@ -81,7 +80,7 @@ export function SiteAudit() {
     setRivalError(null);
     setGoogle(null);
     trackConversion({ name: "cta_click", location: withRival ? "hemsidekollen-jamfor" : "hemsidekollen-kor" });
-    const [mine, theirs] = await Promise.allSettled([fetchAudit(url), withRival ? fetchAudit(rivalUrl) : Promise.resolve(null)]);
+    const [mine, theirs] = await Promise.allSettled([fetchAudit(target), withRival ? fetchAudit(rivalUrl) : Promise.resolve(null)]);
     if (mine.status === "rejected") {
       setError(mine.reason instanceof Error ? mine.reason.message : "Något gick fel.");
     } else {
@@ -92,6 +91,30 @@ export function SiteAudit() {
     }
     setLoading(false);
   }
+
+  function run(event: FormEvent) {
+    event.preventDefault();
+    void runFor(url);
+  }
+
+  // Kommer man från heron (?kolla=adress) startar kollen direkt.
+  const prefill = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get("kolla") ?? "",
+    () => "",
+  );
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!prefill || autoStarted.current) return;
+    autoStarted.current = true;
+    const id = setTimeout(() => {
+      setUrl(prefill);
+      void runFor(prefill);
+    }, 0);
+    return () => clearTimeout(id);
+    // runFor ändras varje render; vi vill bara starta en gång per adress.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill]);
 
   const result = own?.result ?? null;
   const signedGoogle = google?.status === "done" ? { data: google.data, token: google.token } : null;
@@ -104,7 +127,7 @@ export function SiteAudit() {
           <label className="relative flex-1">
             <span className="sr-only">Er hemsidas adress</span>
             <Globe size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-subtle" />
-            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="ertforetag.se" inputMode="url" autoComplete="url" required className={inputClass} />
+            <input value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Er hemsidas adress" placeholder="ertforetag.se" inputMode="url" autoComplete="url" required className={inputClass} />
           </label>
           <button
             type="submit"
@@ -129,6 +152,7 @@ export function SiteAudit() {
                 value={rivalUrl}
                 onChange={(e) => setRivalUrl(e.target.value)}
                 placeholder="En konkurrents adress, t.ex. konkurrenten.se"
+                aria-label="Konkurrentens adress"
                 inputMode="url"
                 autoFocus
                 className={`${inputClass} pr-12`}

@@ -10,6 +10,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
 import { HeroShowcase, HeroShowcaseProvider, HeroTags } from "@/components/visuals/HeroShowcase";
 import { testimonials } from "@/lib/data/testimonials";
+import { HeroAuditForm } from "@/components/tools/HeroAuditForm";
 
 const team = [
   { name: "Ada", avatar: "/images/lindqvist-holmgren/ada-avatar-done.png" },
@@ -45,6 +46,9 @@ export function Hero() {
             </Button>
           </div>
           <CtaReassurance className="mt-5" />
+          <div className="mt-8">
+            <HeroAuditForm />
+          </div>
 
           <figure className="mt-10 flex max-w-xl flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:gap-5">
             <div className="flex shrink-0 items-center">

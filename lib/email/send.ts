@@ -10,6 +10,7 @@ type SendBrandedEmailOptions = {
   ctaUrl: string;
   footerHtml?: string;
   preheader?: string;
+  signature?: boolean;
   // Textversion för mejlprogram som inte visar HTML (hjälper även mot spamfilter).
   text?: string;
   replyTo?: string;
@@ -25,6 +26,7 @@ export async function sendBrandedEmail({
   ctaUrl,
   footerHtml,
   preheader,
+  signature,
   text,
   replyTo,
   attachments,
@@ -36,7 +38,7 @@ export async function sendBrandedEmail({
     subject,
     replyTo,
     text,
-    html: renderBrandedEmailHtml({ heading, bodyHtml, ctaLabel, ctaUrl, footerHtml, preheader }),
+    html: renderBrandedEmailHtml({ heading, bodyHtml, ctaLabel, ctaUrl, footerHtml, preheader, signature }),
     attachments,
   });
 }

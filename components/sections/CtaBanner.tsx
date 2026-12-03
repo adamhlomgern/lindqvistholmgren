@@ -1,13 +1,13 @@
 import { ChevronRight, Mail } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
-import { Button } from "@/components/ui/Button";
 import { CtaReassurance } from "@/components/ui/CtaReassurance";
 import { StartProjectButton } from "@/components/contact/StartProjectButton";
+import { CallbackButton } from "@/components/contact/CallbackDialog";
 
-// Avslutande CTA på de flesta sidor. Två vägar: den guidade förfrågan (för den
-// som vet ungefär vad hen vill ha) och ett vanligt mejl (för den som bara vill
-// ställa en fråga först). Trygghetstexten tar bort den vanligaste tveksamheten.
+// Avslutande CTA på de flesta sidor. Tre vägar: den guidade förfrågan (för den
+// som vet ungefär vad hen vill ha), bli uppringd (för den som hellre pratar)
+// och ett vanligt mejl. Trygghetstexten tar bort den vanligaste tveksamheten.
 export function CtaBanner() {
   return (
     <Section tone="light" className="py-16 md:py-20">
@@ -27,10 +27,14 @@ export function CtaBanner() {
               Få ett förslag
               <ChevronRight size={16} strokeWidth={2.5} />
             </StartProjectButton>
-            <Button href="mailto:info@lindqvistholmgren.se" variant="ghost" className="ring-1 ring-inset ring-fg/25">
-              <Mail size={16} strokeWidth={2.25} />
-              Mejla oss
-            </Button>
+            <CallbackButton
+              location="cta-banner-ring-upp"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium text-fg ring-1 ring-inset ring-fg/25 transition-colors hover:bg-fg/[0.06]"
+            />
+            <a href="mailto:info@lindqvistholmgren.se" className="inline-flex items-center justify-center gap-1.5 text-sm text-fg-muted hover:text-fg">
+              <Mail size={14} strokeWidth={2.25} />
+              eller mejla oss
+            </a>
           </div>
         </div>
       </Container>

@@ -3,13 +3,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { ChevronDown, Clock, Mail, MapPin } from "lucide-react";
+import { ChevronDown, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { FacebookIcon, InstagramIcon } from "@/components/ui/SocialIcons";
 import { services } from "@/lib/data/services";
 import { useCookieConsent } from "@/components/consent/CookieConsentProvider";
-import { paymentInfo, socialLinks } from "@/lib/data/site-info";
+import { contactInfo, paymentInfo, socialLinks } from "@/lib/data/site-info";
 
 type FooterLink = { href: string; label: string };
 
@@ -57,9 +57,13 @@ function FooterContact({ className = "" }: { className?: string }) {
         <Mail size={16} strokeWidth={2} className="text-fg-muted" />
         info@lindqvistholmgren.se
       </a>
+      <a href={contactInfo.phoneHref} className="mt-3 flex items-center gap-2.5 text-sm text-fg-muted transition-colors hover:text-fg">
+        <Phone size={16} strokeWidth={2} className="text-fg-muted" />
+        {contactInfo.phone}
+      </a>
       <p className="mt-3 flex items-center gap-2.5 text-sm text-fg-muted">
         <MapPin size={16} strokeWidth={2} className="text-fg-muted" />
-        Karlstad, Sverige
+        {contactInfo.address}, Karlstad
       </p>
       <Button href="/kontakt" className="mt-5 w-full">
         Starta ett projekt

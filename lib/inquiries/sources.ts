@@ -20,6 +20,8 @@ const exact: Record<string, string> = {
   hemsidekollen: "Hemsidekollen",
   "hemsidekollen-rapport": "Hemsidekollen (rapport)",
   sajtbyggaren: "Sajtbyggaren",
+  "ring-upp": "Bli uppringd",
+  "hero-hemsidekollen": "Hemsidekollen i heron",
 };
 
 const prefixes: [string, string][] = [
