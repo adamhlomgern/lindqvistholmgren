@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCustomerById } from "@/lib/data/customers";
-import { getCustomerMessages } from "@/lib/data/customer-messages";
+import { after } from "next/server";
+import { getCustomerMessages, markChatReadByAdmin } from "@/lib/data/customer-messages";
 import { CustomerMessagesCard } from "@/components/admin/CustomerMessagesCard";
 import { BackLink } from "@/components/admin/BackLink";
 
@@ -16,6 +17,8 @@ export default async function InboxChatThreadPage({ params }: Props) {
   }
 
   const messages = await getCustomerMessages(customerId);
+  // Öppnad = läst, så att pricken i Inkorg släcks (oavsett om vi svarat).
+  after(() => markChatReadByAdmin(customerId));
 
   return (
     <div>

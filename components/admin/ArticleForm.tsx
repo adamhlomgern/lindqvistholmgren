@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Check, LoaderCircle, MoreHorizontal, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, GraduationCap, LoaderCircle, MoreHorizontal, Trash2, X } from "lucide-react";
 import type { Article, ArticleStatus } from "@/lib/types";
 import type { ArticleCategory } from "@/lib/data/categories";
 import { articleIcons, resolveCategoryVisual } from "@/lib/articles/visuals";
@@ -17,6 +17,9 @@ import { AutoGrowTextarea } from "@/components/admin/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Card } from "@/components/ui/Card";
 import type { OutlineHeading } from "@/lib/articles/outline";
+import type { CourseOutlineModule } from "@/lib/articles/course";
+import { articleStatusClasses, articleStatusLabels } from "@/lib/articles/status";
+import { badgeClasses } from "@/lib/articles/visuals";
 
 const inputClasses =
   "w-full min-w-0 rounded-lg border border-line-strong bg-surface px-4 py-3 text-sm text-fg placeholder:text-fg-subtle focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none disabled:opacity-50";
@@ -54,11 +57,15 @@ type ArticleFormProps = {
   article?: Article;
   availableTags: string[];
   categories: ArticleCategory[];
+  // Kursens upplägg (modul = kategori, lektioner i läsordning) så att
+  // editorn kan visa var lektionen ligger, precis som besökaren ser det.
+  modules?: CourseOutlineModule[];
+  initialCategory?: string;
 };
 
 type SaveState = (NonNullable<ArticleFormState> & { submittedVersion: number }) | undefined;
 
-export function ArticleForm({ article, availableTags, categories }: ArticleFormProps) {
+export function ArticleForm({ article, availableTags, categories, modules = [], initialCategory }: ArticleFormProps) {
   const isEditing = Boolean(article);
   const editVersionRef = useRef(0);
   const [editVersion, setEditVersion] = useState(0);
@@ -86,7 +93,7 @@ export function ArticleForm({ article, availableTags, categories }: ArticleFormP
   const saved = Boolean(state?.savedAt) && !hasUnsavedChanges;
 
   const [tab, setTab] = useState<Tab>("innehall");
-  const [category, setCategory] = useState(article?.category ?? categories[0]?.name ?? "");
+  const [category, setCategory] = useState(article?.category ?? initialCategory ?? categories[0]?.name ?? "");
   const [status, setStatus] = useState<ArticleStatus>(article?.status ?? "publicerad");
   const [dateValue, setDateValue] = useState(article?.date ?? "");
   const [outline, setOutline] = useState<OutlineHeading[]>([]);
@@ -123,6 +130,23 @@ export function ArticleForm({ article, availableTags, categories }: ArticleFormP
   const Icon = articleIcons[icon];
   const readMinutes = Math.max(1, Math.round(wordCount / 200));
 
+  // Var i kursen lektionen hamnar: modulnummer och lektionsnummer. En ny
+  // lektion (eller en som byter modul) hamnar sist i modulen.
+  const currentModule = modules.find((m) => m.name === category);
+  const lessonIndex = currentModule && article ? currentModule.lessons.findIndex((l) => l.slug === article.slug) : -1;
+  const lessonsInModule = currentModule
+    ? lessonIndex >= 0
+      ? currentModule.lessons
+      : [...currentModule.lessons.filter((l) => l.slug !== article?.slug), { slug: article?.slug ?? "__ny", title: titleValue || "Den här lektionen", status }]
+    : [];
+  const position = lessonsInModule.findIndex((l) => l.slug === (article?.slug ?? "__ny"));
+  const lessonLabel = currentModule ? `Modul ${currentModule.number} · Lektion ${currentModule.number}.${position + 1}` : null;
+  const prev = position > 0 ? lessonsInModule[position - 1] : null;
+  const next = position >= 0 && position < lessonsInModule.length - 1 ? lessonsInModule[position + 1] : null;
+  const leave = (event: React.MouseEvent) => {
+    if (hasUnsavedChanges && !confirm("Du har osparade ändringar. Lämna ändå?")) event.preventDefault();
+  };
+
   if (categories.length === 0) {
     return (
       <p className="text-sm text-fg-muted">
@@ -156,9 +180,10 @@ export function ArticleForm({ article, availableTags, categories }: ArticleFormP
             <ArrowLeft size={16} strokeWidth={2.25} />
           </Link>
           <div className="min-w-0">
-            <p className="truncate font-display text-sm font-semibold text-fg">{titleValue || "Ny artikel"}</p>
+            <p className="truncate font-display text-sm font-semibold text-fg">{titleValue || "Ny lektion"}</p>
             {!compact && (
               <p className="text-xs text-fg-muted">
+                {lessonLabel ? `${lessonLabel} · ` : ""}
                 {wordCount > 0 ? `${wordCount} ord · cirka ${readMinutes} min läsning` : "Inget innehåll ännu"}
               </p>
             )}
@@ -307,7 +332,7 @@ export function ArticleForm({ article, availableTags, categories }: ArticleFormP
               </Field>
             </div>
 
-            <Field label="Kategori">
+            <Field label="Modul i Kunskapsbanken">
               <div className="flex min-w-0 items-center gap-2">
                 <AccentBadge icon={Icon} accent={accent} boxSize="compact" />
                 <Select
@@ -315,7 +340,7 @@ export function ArticleForm({ article, availableTags, categories }: ArticleFormP
                   value={category}
                   onValueChange={(value) => { setCategory(value); markChanged(); }}
                   className="w-full min-w-0 rounded-lg px-4 py-3 text-sm"
-                  options={categories.map((value) => ({ value: value.name, label: value.name }))}
+                  options={categories.map((value, i) => ({ value: value.name, label: `Modul ${i + 1} · ${value.name}` }))}
                 />
               </div>
             </Field>
@@ -376,10 +401,72 @@ export function ArticleForm({ article, availableTags, categories }: ArticleFormP
 
         {tab === "innehall" && (
           <div className="hidden lg:block">
-            <div className="sticky top-20">
+            <div className="sticky top-20 flex flex-col gap-6">
+              {currentModule && (
+                <div className="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line">
+                  <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${badgeClasses[currentModule.accent]}`}>
+                      <Icon size={16} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold uppercase tracking-label text-fg-subtle">Modul {currentModule.number}</p>
+                      <p className="truncate text-sm font-semibold text-fg">{currentModule.name}</p>
+                    </div>
+                  </div>
+                  <ol className="max-h-72 overflow-y-auto py-1">
+                    {lessonsInModule.map((l, i) => {
+                      const current = i === position;
+                      const content = (
+                        <>
+                          <span className="w-7 shrink-0 font-display text-xs font-semibold tabular-nums text-fg-subtle">
+                            {currentModule.number}.{i + 1}
+                          </span>
+                          <span className={`min-w-0 flex-1 truncate ${current ? "font-semibold text-fg" : "text-fg-muted"}`}>{current ? titleValue || l.title : l.title}</span>
+                          {l.status !== "publicerad" && (
+                            <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${articleStatusClasses[l.status] ?? ""}`}>{articleStatusLabels[l.status]}</span>
+                          )}
+                        </>
+                      );
+                      return (
+                        <li key={l.slug}>
+                          {current || l.slug === "__ny" ? (
+                            <span className="flex items-center gap-2 bg-pine-50 px-4 py-2 text-sm ring-1 ring-inset ring-pine-100">{content}</span>
+                          ) : (
+                            <Link href={`/admin/artiklar/${l.slug}`} onClick={leave} className="flex items-center gap-2 px-4 py-2 text-sm hover:bg-fg/[0.03]">
+                              {content}
+                            </Link>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  <div className="flex border-t border-line text-xs">
+                    {prev && prev.slug !== "__ny" ? (
+                      <Link href={`/admin/artiklar/${prev.slug}`} onClick={leave} className="flex flex-1 items-center gap-1 px-3 py-2.5 text-fg-muted hover:text-fg">
+                        <ChevronLeft size={14} />
+                        Föregående
+                      </Link>
+                    ) : (
+                      <span className="flex-1" />
+                    )}
+                    {next && next.slug !== "__ny" && (
+                      <Link href={`/admin/artiklar/${next.slug}`} onClick={leave} className="flex items-center gap-1 px-3 py-2.5 text-fg-muted hover:text-fg">
+                        Nästa
+                        <ChevronRight size={14} />
+                      </Link>
+                    )}
+                  </div>
+                  <p className="flex items-center gap-1.5 border-t border-line bg-surface-sunken px-4 py-2 text-[11px] text-fg-subtle">
+                    <GraduationCap size={12} />
+                    Ändra ordning i Kunskapsbankens kursvy.
+                  </p>
+                </div>
+              )}
+              <div>
               <span className="text-xs font-semibold uppercase tracking-label text-fg-subtle">Artikelstruktur</span>
               <div className="mt-3">
                 <ArticleOutline headings={outline} />
+              </div>
               </div>
             </div>
           </div>

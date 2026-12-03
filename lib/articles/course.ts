@@ -67,3 +67,25 @@ export function findLesson(course: CourseModule[], slug: string) {
   }
   return null;
 }
+
+// Hela kursens upplägg för admin: alla moduler (även tomma) och alla
+// lektioner oavsett status, i samma ordning som besökaren ser dem.
+export type CourseOutlineModule = {
+  number: number;
+  name: string;
+  icon: ArticleIconKey;
+  accent: Accent;
+  lessons: { slug: string; title: string; status: ArticleSummary["status"] }[];
+};
+
+export function courseOutline(articles: ArticleSummary[], categories: ArticleCategory[]): CourseOutlineModule[] {
+  return categories.map((cat, index) => {
+    const order = cat.lessonOrder ?? [];
+    const rank = (slug: string) => (order.indexOf(slug) === -1 ? Number.MAX_SAFE_INTEGER : order.indexOf(slug));
+    const lessons = articles
+      .filter((a) => a.category === cat.name)
+      .sort((a, b) => rank(a.slug) - rank(b.slug) || (a.date < b.date ? -1 : 1))
+      .map((a) => ({ slug: a.slug, title: a.title, status: a.status }));
+    return { number: index + 1, name: cat.name, icon: cat.icon, accent: cat.accent, lessons };
+  });
+}

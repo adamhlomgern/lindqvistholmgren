@@ -51,7 +51,7 @@ export async function getCustomerListRows(): Promise<CustomerListRow[]> {
       lastContact,
       portalStatus: portalStatuses.get(customer.id) ?? "none",
       overdueInvoiceCount: overdueInvoiceCounts.get(customer.id) ?? 0,
-      waitingForReply: thread?.latestMessage.authorRole === "customer",
+      waitingForReply: thread?.unread ?? false,
     };
   });
 }

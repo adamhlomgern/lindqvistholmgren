@@ -45,7 +45,7 @@ function getAttentionBadges(row: CustomerListRow, todayIso: string): Badge[] {
   const badges: Badge[] = [];
 
   if (row.waitingForReply) {
-    badges.push({ label: "Väntar på ditt svar", href: `${base}/meddelanden`, tone: "bg-red-100 text-red-800" });
+    badges.push({ label: "Nytt meddelande", href: `${base}/meddelanden`, tone: "bg-coral/15 text-coral" });
   }
   if (row.overdueInvoiceCount > 0) {
     badges.push({

@@ -1,0 +1,19 @@
+name: Lead digest
+
+# Vardagsmorgnar: mejlar obesvarade förfrågningar, dagens påminnelser och
+# Hemsidekollen-leads att följa upp (app/api/cron/lead-digest). Skickas bara
+# när det finns något att göra. 06:15 UTC = 07:15 vintertid / 08:15 sommartid.
+on:
+  schedule:
+    - cron: "15 6 * * 1-5"
+  workflow_dispatch: {}
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger lead digest
+        run: |
+          curl -sf --max-time 60 -X POST \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            https://lindqvistholmgren.se/api/cron/lead-digest > /dev/null
