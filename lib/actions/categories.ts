@@ -29,6 +29,7 @@ export async function createCategory(
 
   updateTag("categories");
   revalidatePath("/admin/kategorier");
+  revalidatePath("/admin/artiklar");
   revalidatePath("/artiklar");
 }
 
@@ -38,6 +39,7 @@ export async function deleteCategory(name: string) {
   await supabase.from("article_categories").delete().eq("name", name);
   updateTag("categories");
   revalidatePath("/admin/kategorier");
+  revalidatePath("/admin/artiklar");
   revalidatePath("/artiklar");
 }
 
@@ -45,6 +47,7 @@ function revalidateCourse() {
   updateTag("categories");
   updateTag("articles");
   revalidatePath("/admin/kategorier");
+  revalidatePath("/admin/artiklar");
   revalidatePath("/artiklar");
   revalidatePath("/artiklar/[slug]", "page");
 }

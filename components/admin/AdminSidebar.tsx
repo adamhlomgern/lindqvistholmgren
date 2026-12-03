@@ -41,7 +41,6 @@ const settingsItem: NavItem = { href: "/admin/installningar", label: "Inställni
 // destinationer i egen rätt — visas som indenterad subnav under Artiklar
 // istället för som egna toppnivå-länkar.
 const articleSubItems: SubNavItem[] = [
-  { href: "/admin/kategorier", label: "Kategorier & moduler" },
   { href: "/admin/taggar", label: "Taggar" },
 ];
 
@@ -117,7 +116,7 @@ export function AdminSidebar({
     {
       label: "Innehåll",
       items: [
-        { href: "/admin/artiklar", label: "Artiklar", icon: Newspaper },
+        { href: "/admin/artiklar", label: "Kunskapsbanken", icon: Newspaper },
         { href: "/admin/portfolio", label: "Kundcase", icon: GalleryHorizontalEnd },
       ],
     },
