@@ -23,11 +23,11 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: new URL("https://lindqvistholmgren.se"),
   title: {
-    default: "Lindqvist / Holmgren — Kreativ digital byrå i Karlstad",
+    default: "Lindqvist / Holmgren — Hemsidor och system i Karlstad",
     template: "%s — Lindqvist / Holmgren",
   },
   description:
-    "Vi är två frilansare i Karlstad som hjälper småföretag i hela Sverige med webb, design, egna affärssystem och digital marknadsföring — personligt och utan mellanhänder.",
+    "Hemsidor, webbshoppar och egna system för företag. Vi är Ada och Malin i Karlstad. Testa er hemsida gratis och få svar inom 24 timmar.",
   keywords: [
     "webbyrå Karlstad",
     "webbdesign",
@@ -43,9 +43,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "sv_SE",
     siteName: "Lindqvist / Holmgren",
-    title: "Lindqvist / Holmgren — Kreativ digital byrå i Karlstad",
+    title: "Lindqvist / Holmgren — Hemsidor och system i Karlstad",
     description:
-      "Två frilansare, ett team. Er digitala partner i Karlstad — webb, design, affärssystem och digital marknadsföring.",
+      "Hemsidor, webbshoppar och egna system för företag. Ni pratar alltid direkt med Ada och Malin.",
   },
   robots: {
     index: true,
@@ -59,13 +59,15 @@ const organizationJsonLd = {
   name: "Lindqvist / Holmgren",
   url: "https://lindqvistholmgren.se",
   logo: "https://lindqvistholmgren.se/images/lindqvist-holmgren/lindqvist-holmgren-full-logo.svg",
-  image: "https://lindqvistholmgren.se/images/lindqvist-holmgren/lindqvist-holmgren-full-logo.svg",
+  image: "https://lindqvistholmgren.se/opengraph-image",
   description:
     "Vi är två frilansare i Karlstad som hjälper småföretag i hela Sverige med webb, design, egna affärssystem och digital marknadsföring.",
   email: "info@lindqvistholmgren.se",
+  telephone: "+46703394053",
   areaServed: { "@type": "Country", name: "Sverige" },
   address: {
     "@type": "PostalAddress",
+    streetAddress: "Frödingshöjd 36",
     addressLocality: "Karlstad",
     addressCountry: "SE",
   },

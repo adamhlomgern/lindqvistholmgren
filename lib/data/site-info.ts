@@ -7,6 +7,9 @@ export const contactInfo = {
   email: "info@lindqvistholmgren.se",
   whatsapp: "0703394053",
   whatsappHref: "https://wa.me/46703394053",
+  // Samma nummer för samtal och sms.
+  phone: "070-339 40 53",
+  phoneHref: "tel:+46703394053",
   address: "Frödingshöjd 36",
 } as const;
 

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { actionPlan, type AuditResult } from "@/lib/site-audit/analyze";
 import type { GoogleResult } from "@/lib/site-audit/pagespeed";
 import { verify } from "@/lib/site-audit/sign";
@@ -8,6 +8,7 @@ import { sendBrandedEmail } from "@/lib/email/send";
 import { emailScoreCard } from "@/lib/email/template";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { contactInfo } from "@/lib/data/site-info";
+import { sendInquiryMails } from "@/lib/inquiries/notify";
 
 export const maxDuration = 30;
 
@@ -111,5 +112,20 @@ ${emailScoreCard({ score: result.score, label: scoreLabel(result.score), host, r
   }
 
   await saveLead(result, email, name);
+  // Notis till oss (kunden har redan fått rapporten, så ingen bekräftelse).
+  after(() =>
+    sendInquiryMails(
+      {
+        name: name || "Via Hemsidekollen",
+        email,
+        company: result.host,
+        description: `Bad om Hemsidekollens rapport för ${result.url}: ${result.score}/100${google ? `, Google-prestanda ${google.performance}/100` : ""}${result.platform ? `, byggd med ${result.platform}` : ""}.\n\nViktigast att förbättra:\n${top.map((t) => `- ${t.label}`).join("\n")}`,
+        categories: ["webb"],
+        source: "hemsidekollen-rapport",
+        page: "/verktyg",
+      },
+      { confirm: false },
+    ),
+  );
   return NextResponse.json({ ok: true });
 }

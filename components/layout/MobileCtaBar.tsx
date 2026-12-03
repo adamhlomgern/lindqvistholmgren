@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Mail } from "lucide-react";
+import { ChevronRight, Phone } from "lucide-react";
+import { CallbackButton } from "@/components/contact/CallbackDialog";
 import { StartProjectButton } from "@/components/contact/StartProjectButton";
 import { useProjectInquiry } from "@/components/contact/ProjectInquiryContext";
 import { useCookieConsent } from "@/components/consent/CookieConsentProvider";
@@ -40,14 +41,13 @@ export function MobileCtaBar() {
           Få ett förslag
           <ChevronRight size={16} strokeWidth={2.5} />
         </StartProjectButton>
-        <a
-          href="mailto:info@lindqvistholmgren.se"
-          aria-label="Mejla oss"
-          tabIndex={visible ? 0 : -1}
+        <CallbackButton
+          location="mobil-ring-upp"
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg ring-1 ring-inset ring-line-strong transition-colors hover:bg-surface-sunken"
         >
-          <Mail size={18} strokeWidth={2.25} />
-        </a>
+          <Phone size={18} strokeWidth={2.25} />
+          <span className="sr-only">Bli uppringd</span>
+        </CallbackButton>
       </div>
     </div>
   );

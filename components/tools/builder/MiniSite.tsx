@@ -107,9 +107,9 @@ export function MiniSite({ config, mobile, slug }: { config: SiteConfig; mobile:
               {ind.rating} · {ind.reviewCount} omdömen på Google
             </span>
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.12em] opacity-60">{fill(ind.eyebrow, city)}</p>
-            <h1 className={`mt-1.5 font-bold leading-[1.05] tracking-[-0.03em] ${mobile ? "text-[27px]" : config.hero === "delad" ? "text-[31px]" : "text-[38px]"}`} style={{ fontFamily: f.heading }}>
+            <p className={`mt-1.5 font-bold leading-[1.05] tracking-[-0.03em] ${mobile ? "text-[27px]" : config.hero === "delad" ? "text-[31px]" : "text-[38px]"}`} style={{ fontFamily: f.heading }}>
               {ind.headline}
-            </h1>
+            </p>
             <p className="mt-3 text-[13.5px] leading-relaxed opacity-80">{fill(ind.lead, city)}</p>
             <div className={`mt-5 flex flex-wrap gap-2 ${config.hero === "centrerad" ? "justify-center" : ""}`}>
               <Btn c={c} r={r} light={dark} onClick={() => go("widget")}>
@@ -297,9 +297,10 @@ export function MiniSite({ config, mobile, slug }: { config: SiteConfig; mobile:
 
 function Heading({ children, className = "", font }: { children: ReactNode; className?: string; font: string }) {
   return (
-    <h2 className={`font-semibold tracking-[-0.02em] ${className}`} style={{ fontFamily: font }}>
+    // Inte h2: förhandsvisningen ska inte påverka sidans egen rubrikstruktur.
+    <p className={`font-semibold tracking-[-0.02em] ${className}`} style={{ fontFamily: font }}>
       {children}
-    </h2>
+    </p>
   );
 }
 

@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
   // typsnitt eller går sönder.
   outputFileTracingIncludes: {
     "/api/hemsidekollen/rapport": ["./lib/pdf/fonts/**/*", "./lib/pdf/assets/**/*"],
+    "/opengraph-image": ["./lib/pdf/fonts/**/*", "./public/images/email/**/*"],
     "/admin/**/*": ["./lib/pdf/fonts/**/*", "./lib/pdf/assets/**/*", "./public/images/lindqvist-holmgren/lindqvist-holmgren-favicon.png"],
   },
   async redirects() {

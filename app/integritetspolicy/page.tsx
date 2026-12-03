@@ -6,7 +6,7 @@ import { LegalSections, type LegalSection } from "@/components/legal/LegalSectio
 export const metadata: Metadata = {
   title: "Integritetspolicy",
   description:
-    "Så samlar, använder och skyddar Lindqvist / Holmgren dina personuppgifter när du kontaktar oss eller skickar en projektförfrågan.",
+    "Så samlar, använder och skyddar Lindqvist / Holmgren dina personuppgifter när du kontaktar oss, använder våra gratisverktyg eller skickar en projektförfrågan.",
   alternates: {
     canonical: "/integritetspolicy",
   },
@@ -23,26 +23,37 @@ const sections: LegalSection[] = [
     title: "Vilka uppgifter vi samlar in",
     body: [
       "När du använder kontaktformuläret eller skickar en projektförfrågan sparar vi de uppgifter du själv fyller i: namn, e-postadress, eventuellt företag och telefonnummer, samt beskrivningen av ditt projekt, budget och önskad tidsram.",
+      "När du ber oss ringa upp sparar vi namn, telefonnummer och när det passar dig.",
+      "Vi sparar också vilken sida och vilken knapp eller vilket verktyg förfrågan kom ifrån, så att vi vet vad på sajten som fungerar. Det kopplas inte ihop med något annat om dig.",
       "Vi samlar inte in fler uppgifter än vad som behövs för att kunna svara på din förfrågan.",
+    ],
+  },
+  {
+    title: "Hemsidekollen och Sajtbyggaren",
+    body: [
+      "När du kör Hemsidekollen hämtar vår server den hemsida du skriver in, och adressen skickas till Googles tjänst PageSpeed Insights som mäter hur snabb sidan är. Det är bara adressen som skickas, inga uppgifter om dig. Vi sparar inte resultatet.",
+      "Ber du om rapporten som PDF skickar vi den till e-postadressen du anger. Adressen och den kollade sajten sparas då som en förfrågan, så att vi kan höra av oss med ett erbjudande om en genomgång. Vill du inte bli kontaktad räcker det att svara på mejlet, så tar vi bort uppgifterna.",
+      "Sajtbyggaren körs helt i din webbläsare. Dina val sparas bara i adressen till sidan, och skickas till oss först om du själv skickar en förfrågan.",
     ],
   },
   {
     title: "Varför vi behandlar uppgifterna",
     body: [
-      "Uppgifterna används uteslutande för att kunna kontakta dig, besvara din förfrågan och ge dig ett relevant förslag. Den rättsliga grunden är berättigat intresse — att kunna bedriva vår verksamhet och svara på förfrågningar som du själv initierat.",
-      "Vi använder inte uppgifterna för marknadsföring eller säljer dem vidare till tredje part.",
+      "Uppgifterna används för att kunna kontakta dig, besvara din förfrågan, skicka det du bett om (till exempel en rapport) och ge dig ett relevant förslag. Den rättsliga grunden är berättigat intresse: att kunna bedriva vår verksamhet och svara på förfrågningar som du själv initierat.",
+      "Vi skickar inga nyhetsbrev och säljer aldrig uppgifterna vidare till tredje part.",
     ],
   },
   {
     title: "Var uppgifterna lagras",
     body: [
-      "Uppgifterna lagras hos vår databasleverantör Supabase, som agerar personuppgiftsbiträde åt oss. Endast Lindqvist / Holmgren har tillgång till uppgifterna via ett lösenordsskyddat admingränssnitt.",
+      "Uppgifterna lagras hos vår databasleverantör Supabase, som agerar personuppgiftsbiträde åt oss. Sajten drivs hos Vercel. Endast Lindqvist / Holmgren har tillgång till uppgifterna via ett lösenordsskyddat admingränssnitt.",
+      "När en förfrågan kommer in får vi en kopia som e-post, och du får en bekräftelse. E-posten skickas via vår e-postleverantör.",
     ],
   },
   {
     title: "Hur länge vi sparar uppgifterna",
     body: [
-      "Förfrågningar sparas så länge som krävs för att kunna hantera dialogen med dig, och raderas därefter. Vill du att vi tar bort dina uppgifter tidigare är det bara att höra av dig, se kontaktuppgifter nedan.",
+      "Förfrågningar sparas så länge som krävs för att kunna hantera dialogen med dig, och som längst 24 månader om det inte blir något samarbete. Vill du att vi tar bort dina uppgifter tidigare är det bara att höra av dig, se kontaktuppgifter nedan.",
     ],
   },
   {
@@ -71,7 +82,7 @@ export default function IntegritetspolicyPage() {
         icon={ShieldCheck}
         eyebrow="Integritetspolicy"
         title="Så hanterar vi dina uppgifter"
-        description="Vi tror på att vara tydliga med vilka uppgifter vi samlar in, varför, och hur du kan påverka det. Senast uppdaterad 31 augusti 2026."
+        description="Vi tror på att vara tydliga med vilka uppgifter vi samlar in, varför, och hur du kan påverka det. Senast uppdaterad 3 december 2026."
       />
       <LegalSections sections={sections} />
     </>

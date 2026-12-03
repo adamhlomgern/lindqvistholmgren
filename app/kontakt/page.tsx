@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
+import { CallbackForm } from "@/components/contact/CallbackForm";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -77,6 +78,11 @@ export default function KontaktPage() {
                 <ArrowUpRight size={15} />
               </StartProjectButton>
             </div>
+            <div className="mt-4 rounded-2xl bg-surface p-5 shadow-card ring-1 ring-line">
+              <p className="font-display text-lg font-semibold tracking-[-0.01em] text-fg">Hellre prata? Vi ringer upp.</p>
+              <p className="mb-4 mt-0.5 text-sm text-fg-muted">Lämna nummer och när det passar.</p>
+              <CallbackForm source="kontakt-ring-upp" />
+            </div>
             {quote && (
               <figure className="mt-8 flex gap-4 px-2">
                 <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
@@ -108,7 +114,7 @@ export default function KontaktPage() {
               ))}
             </ol>
 
-            <div className="mt-12 grid gap-3 sm:grid-cols-2">
+            <div className="mt-12 grid gap-3 sm:grid-cols-3">
               <a
                 href={`mailto:${contactInfo.email}`}
                 className="group flex items-center gap-3 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line transition-shadow hover:shadow-raised"
@@ -119,6 +125,18 @@ export default function KontaktPage() {
                 <span className="min-w-0">
                   <span className="block text-sm text-fg-muted">Mejla direkt</span>
                   <span className="block truncate font-medium text-fg">{contactInfo.email}</span>
+                </span>
+              </a>
+              <a
+                href={contactInfo.phoneHref}
+                className="group flex items-center gap-3 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line transition-shadow hover:shadow-raised"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lilac-100 text-plum-800">
+                  <Phone size={18} />
+                </span>
+                <span>
+                  <span className="block text-sm text-fg-muted">Ring oss</span>
+                  <span className="block font-medium text-fg">{contactInfo.phone}</span>
                 </span>
               </a>
               <a
