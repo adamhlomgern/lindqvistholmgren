@@ -16,7 +16,7 @@ export function CookieBanner() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[60] px-4 pb-4 sm:px-6">
+    <div className="fixed inset-x-0 bottom-0 z-[60] px-4 pb-4 sm:px-6 print:hidden">
       <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl bg-surface/95 p-5 shadow-pop ring-1 ring-line backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-3">
           <Cookie size={20} strokeWidth={2} className="mt-0.5 shrink-0 text-primary" aria-hidden />

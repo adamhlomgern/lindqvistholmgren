@@ -21,6 +21,9 @@ const exact: Record<string, string> = {
   "hemsidekollen-rapport": "Hemsidekollen (rapport)",
   sajtbyggaren: "Sajtbyggaren",
   "ring-upp": "Bli uppringd",
+  utskick: "Utskick",
+  "utskick-rapport": "Utskick (rapportsidan)",
+  offert: "Offert",
   "hero-hemsidekollen": "Hemsidekollen i heron",
 };
 
@@ -41,6 +44,7 @@ export function sourceLabel(source: string | null | undefined): string {
 export function sourceGroup(source: string | null | undefined): string {
   if (!source) return "Okänd källa";
   if (source.startsWith("hemsidekollen")) return "Hemsidekollen";
+  if (source.startsWith("utskick")) return "Utskick";
   return sourceLabel(source);
 }
 
