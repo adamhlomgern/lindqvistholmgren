@@ -1,4 +1,4 @@
--- Två nya, fristående tabeller. Rör inga befintliga tabeller.
+-- Tre nya, fristående tabeller. Rör inga befintliga tabeller.
 -- Kör en gång i Supabase SQL-editorn. Säker att köra flera gånger.
 
 -- Utskick (Admin → Utskick): företag vi kört Hemsidekollen på och vill
