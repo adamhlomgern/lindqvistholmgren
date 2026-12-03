@@ -88,7 +88,7 @@ export function ReportForm({ audit, google }: { audit: SignedAudit; google: Sign
   );
 }
 
-export function AuditLead({ result, rival }: { result: AuditResult; rival: AuditResult | null }) {
+export function AuditLead({ result, rival, source = "hemsidekollen" }: { result: AuditResult; rival: AuditResult | null; source?: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
@@ -115,7 +115,7 @@ export function AuditLead({ result, rival }: { result: AuditResult; rival: Audit
           email: email.trim(),
           phone: "",
           website,
-          source: "hemsidekollen",
+          source,
           page: window.location.pathname,
         }),
       });

@@ -19,6 +19,8 @@ import {
   Settings,
   Users,
   X,
+  Send,
+  FileSignature,
 } from "lucide-react";
 import { logout } from "@/lib/actions/auth";
 
@@ -100,6 +102,8 @@ export function AdminSidebar({
           badge: newInquiriesCount || undefined,
           badgeAccent: "emerald",
         },
+        { href: "/admin/utskick", label: "Utskick", icon: Send },
+        { href: "/admin/offerter", label: "Offerter", icon: FileSignature },
         { href: "/admin/kunder", label: "Kunder", icon: Users },
         {
           href: "/admin/inkorg",

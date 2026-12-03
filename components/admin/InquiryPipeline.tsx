@@ -10,6 +10,7 @@ import {
   Check,
   Clock,
   Columns3,
+  FileSignature,
   List,
   Loader2,
   Mail,
@@ -441,6 +442,10 @@ function InquiryDrawer({
                 {i.phone}
               </a>
             )}
+            <a href={`/admin/offerter/ny?forfragan=${i.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong">
+              <FileSignature size={15} />
+              Skapa offert
+            </a>
             <button
               type="button"
               disabled={busy}

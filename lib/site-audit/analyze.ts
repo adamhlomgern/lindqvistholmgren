@@ -45,6 +45,9 @@ export type AuditFacts = {
   thirdParties: string[];
   redirects: string[];
   sitemapUrls: number | null;
+  // För utskick: första mejladressen på sidan och sajtens namn.
+  contactEmail?: string | null;
+  siteName?: string | null;
 };
 
 export type AuditResult = {
@@ -1038,6 +1041,17 @@ export function analyzePage(input: PageInput): AuditResult {
       thirdParties,
       redirects: input.redirects,
       sitemapUrls: input.sitemap?.found ? input.sitemap.urls : null,
+      contactEmail: (() => {
+        const m = html.match(/href\s*=\s*["']mailto:([^"'?]+)/i)?.[1];
+        let addr: string | null = null;
+        try {
+          addr = m ? decode(decodeURIComponent(m)).trim().toLowerCase() : null;
+        } catch {
+          addr = null;
+        }
+        return addr && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr) ? addr : null;
+      })(),
+      siteName: (decode(metaContent(html, "og:site_name") ?? "").trim() || title.split(/\s[|–—-]\s/).pop()?.trim() || null) ?? null,
     },
     checkedAt: now.toISOString(),
   };
