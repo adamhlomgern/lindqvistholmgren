@@ -21,17 +21,17 @@ export function IndustryStrip({ tone = "light", title = "Eller utgå från er br
             <ArrowUpRight size={15} />
           </Link>
         </div>
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {industries.map((industry) => (
-            <Link key={industry.slug} href={`/branscher/${industry.slug}`} className="group flex h-full flex-col rounded-2xl bg-surface p-5 shadow-card ring-1 ring-line transition-shadow hover:shadow-pop">
+            <Link key={industry.slug} href={`/branscher/${industry.slug}`} className="group flex h-full flex-col rounded-2xl bg-surface p-4 shadow-card sm:p-5 ring-1 ring-line transition-shadow hover:shadow-pop">
               <span className={`inline-flex h-9 w-9 items-center justify-center rounded-full ${badgeClasses[industry.accent]}`}>
                 <industry.icon size={17} />
               </span>
-              <span className="mt-4 flex items-center justify-between gap-2 font-display text-lg font-semibold text-fg">
+              <span className="mt-3 flex items-start justify-between gap-2 font-display text-[15px] font-semibold leading-snug text-fg sm:mt-4 sm:text-lg">
                 {industry.name}
-                <ArrowUpRight size={16} className="shrink-0 text-fg-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <ArrowUpRight size={16} className="mt-0.5 shrink-0 text-fg-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </span>
-              <span className="mt-1 text-sm leading-relaxed text-fg-muted">{industry.examples.charAt(0).toUpperCase() + industry.examples.slice(1)}</span>
+              <span className="mt-1 hidden text-sm leading-relaxed text-fg-muted sm:block">{industry.examples.charAt(0).toUpperCase() + industry.examples.slice(1)}</span>
             </Link>
           ))}
         </div>

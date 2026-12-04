@@ -60,12 +60,12 @@ export function SystemsShowcase() {
           ))}
         </ul>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="-mx-6 mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
           {liveDemos.map((demo) => (
             <Link
               key={demo.slug}
               href={`/demos/${demo.slug}`}
-              className="group flex flex-col justify-between rounded-2xl bg-surface p-5 ring-1 ring-line transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-pine-700"
+              className="group flex w-[68%] shrink-0 snap-start scroll-ml-6 flex-col justify-between rounded-2xl bg-surface p-5 ring-1 sm:w-auto ring-line transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-pine-700"
             >
               <div>
                 {demo.logo ? (

@@ -242,6 +242,17 @@ body {
 }
 
 @layer base {
+  /* Långa svenska sammansatta ord får avstavas på smala mobiler i stället
+     för att trycka ut sidan i sidled. */
+  @media (max-width: 639px) {
+    h1,
+    h2,
+    h3 {
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   select,

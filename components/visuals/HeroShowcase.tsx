@@ -47,7 +47,7 @@ export function HeroTags() {
     <div
       role="tablist"
       aria-label="Det här bygger vi"
-      className="inline-flex flex-wrap gap-1 rounded-full bg-surface p-1 shadow-card ring-1 ring-line"
+      className="grid w-full grid-cols-4 gap-0.5 rounded-full bg-surface p-1 shadow-card ring-1 ring-line sm:inline-flex sm:w-auto sm:gap-1"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -60,11 +60,11 @@ export function HeroTags() {
             role="tab"
             aria-selected={active}
             onClick={() => setIndex(i)}
-            className={`relative flex items-center gap-1.5 overflow-hidden rounded-full py-1.5 pl-2.5 pr-3.5 text-[13px] font-medium transition-colors duration-200 ${
+            className={`relative flex min-w-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-1.5 py-2 text-[13px] font-medium sm:py-1.5 sm:pl-2.5 sm:pr-3.5 transition-colors duration-200 ${
               active ? "bg-fg text-canvas" : "text-fg-muted hover:bg-fg/[0.05] hover:text-fg"
             }`}
           >
-            <slide.icon size={14} strokeWidth={2.25} className={active ? "text-lilac-200" : ""} />
+            <slide.icon size={14} strokeWidth={2.25} className={`hidden shrink-0 min-[400px]:block ${active ? "text-lilac-200" : ""}`} />
             {slide.label}
             {active && !reduce && (
               <motion.span
