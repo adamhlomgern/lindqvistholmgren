@@ -5,15 +5,9 @@ import { CountUp } from "@/components/motion/CountUp";
 import { ProjectIndex } from "@/components/projects/ProjectIndex";
 import { getProjects } from "@/lib/data/projects";
 import { CtaBanner } from "@/components/sections/CtaBanner";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Projekt",
-  description:
-    "Ett urval av webbplatser, grafiska profiler och skräddarsydda lösningar vi byggt åt småföretag i Karlstad och Värmland.",
-  alternates: {
-    canonical: "/projekt",
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: "Kundcase: hemsidor, profiler och system vi byggt", description: "Se hemsidor, grafiska profiler och egna system vi byggt åt företag i Karlstad, Värmland och resten av Sverige, med vad som gjordes och vad det gav.", path: "/projekt" });
 
 export const revalidate = 3600;
 

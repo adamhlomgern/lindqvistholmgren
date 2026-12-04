@@ -23,7 +23,7 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: new URL("https://lindqvistholmgren.se"),
   title: {
-    default: "Lindqvist / Holmgren — Hemsidor och system i Karlstad",
+    default: "Webbyrå i Karlstad för hemsidor och system — Lindqvist / Holmgren",
     template: "%s — Lindqvist / Holmgren",
   },
   description:
@@ -64,7 +64,11 @@ const organizationJsonLd = {
     "Vi är två frilansare i Karlstad som hjälper småföretag i hela Sverige med webb, design, egna affärssystem och digital marknadsföring.",
   email: "info@lindqvistholmgren.se",
   telephone: "+46703394053",
-  areaServed: { "@type": "Country", name: "Sverige" },
+  areaServed: [
+    { "@type": "City", name: "Karlstad" },
+    { "@type": "AdministrativeArea", name: "Värmlands län" },
+    { "@type": "Country", name: "Sverige" },
+  ],
   address: {
     "@type": "PostalAddress",
     streetAddress: "Frödingshöjd 36",

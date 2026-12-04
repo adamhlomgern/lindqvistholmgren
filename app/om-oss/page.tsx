@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Heart, Mail, MapPin, MessageCircle, Sparkles, Users } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, HandHeart, Heart, Layers, Mail, MapPin, MessageCircle, Sparkles, Users, Zap } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { PageHero } from "@/components/ui/PageHero";
@@ -12,15 +13,9 @@ import type { Accent } from "@/lib/design/accents";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { Reveal } from "@/components/motion/Reveal";
 import { contactInfo, businessInfo, paymentInfo, socialLinks } from "@/lib/data/site-info";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Om oss",
-  description:
-    "Lindqvist / Holmgren är två frilansare, Ada och Malin, som tillsammans hjälper småföretag i Karlstad och hela Sverige med webb, design, affärssystem och marknadsföring.",
-  alternates: {
-    canonical: "/om-oss",
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: "Om oss – Ada och Malin, webbyrå i Karlstad", description: "Vi är Ada och Malin, formgivare och utvecklare i Karlstad. Två personer som gör allt själva, från design och text till kod, system och support.", path: "/om-oss" });
 
 const team: {
   name: string;
@@ -66,6 +61,20 @@ const values = [
   },
 ];
 
+const whySmall = [
+  { icon: MessageCircle, title: "En kontakt hela vägen", text: "Ni behöver inte förklara samma sak för en säljare, en projektledare och en utvecklare." },
+  { icon: Layers, title: "Design och kod i samma händer", text: "Det som ser bra ut i skissen fungerar också i mobilen, eftersom samma personer gör båda." },
+  { icon: Zap, title: "Korta beslutsvägar", text: "En ändring tar en dag, inte ett möte. Vi kan svara snabbt eftersom vi vet var allt finns." },
+  { icon: HandHeart, title: "Vi finns kvar efteråt", text: "Vi tar hand om det vi byggt, och ni vet alltid vem ni ska ringa." },
+];
+
+const howWeWork = [
+  { title: "Ett första samtal", text: "Ni berättar vad ni behöver och vi ställer frågor. Det kostar inget och ni förbinder er inte till något." },
+  { title: "Förslag och offert", text: "Ni får ett tydligt förslag med vad som ingår, tidsplan och pris, och kan godkänna det digitalt." },
+  { title: "Vi bygger, ni följer med", text: "I vår kundportal ser ni hur det går, godkänner steg och skriver till oss när ni vill." },
+  { title: "Lansering och efteråt", text: "Vi lanserar, följer upp att allt fungerar och finns kvar för support och vidareutveckling." },
+];
+
 export default function OmOssPage() {
   return (
     <>
@@ -103,6 +112,59 @@ export default function OmOssPage() {
                 </article>
               </Reveal>
             ))}
+          </div>
+        </Container>
+      </Section>
+
+      {/* Varför två personer */}
+      <Section tone="subtle">
+        <Container className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+          <div>
+            <p className="text-sm font-medium text-fg-muted">Varför en liten byrå</p>
+            <h2 className="mt-3 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-fg md:text-[2.5rem]">Ni får hela kedjan, utan att något tappas på vägen.</h2>
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-fg-muted">
+              Mellan oss två täcker vi design, utveckling, system och marknadsföring. Det betyder att den som ritar er logotyp också vet hur den ska fungera på hemsidan, och att den som bygger hemsidan vet hur den ska synas på Google.
+            </p>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {whySmall.map((item) => (
+              <li key={item.title} className="rounded-3xl bg-surface p-6 shadow-card ring-1 ring-line">
+                <item.icon size={20} className="text-primary" />
+                <h3 className="mt-4 font-display text-lg font-semibold text-fg">{item.title}</h3>
+                <p className="mt-1.5 leading-relaxed text-fg-muted">{item.text}</p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
+
+      {/* Så går ett samarbete till */}
+      <Section tone="light">
+        <Container>
+          <p className="text-sm font-medium text-fg-muted">Att jobba med oss</p>
+          <h2 className="mt-3 max-w-2xl font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-fg md:text-[2.5rem]">Så går ett samarbete till</h2>
+          <ol className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {howWeWork.map((step, i) => (
+              <li key={step.title} className="relative rounded-3xl bg-surface-sunken p-6 ring-1 ring-line">
+                <span className="font-display text-3xl font-semibold text-lilac-400">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-3 font-display text-lg font-semibold text-fg">{step.title}</h3>
+                <p className="mt-1.5 leading-relaxed text-fg-muted">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link href="/tjanster" className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong">
+              Våra tjänster <ArrowUpRight size={15} />
+            </Link>
+            <Link href="/branscher" className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong">
+              Branscher vi jobbar med <ArrowUpRight size={15} />
+            </Link>
+            <Link href="/projekt" className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong">
+              Kundcase <ArrowUpRight size={15} />
+            </Link>
+            <Link href="/allmanna-villkor" className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong">
+              Allmänna villkor <ArrowUpRight size={15} />
+            </Link>
           </div>
         </Container>
       </Section>

@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { FacebookIcon, InstagramIcon } from "@/components/ui/SocialIcons";
 import { services } from "@/lib/data/services";
+import { industries } from "@/lib/data/industries";
 import { useCookieConsent } from "@/components/consent/CookieConsentProvider";
 import { contactInfo, paymentInfo, socialLinks } from "@/lib/data/site-info";
 
@@ -16,6 +17,11 @@ type FooterLink = { href: string; label: string };
 const serviceLinks: FooterLink[] = [
   { href: "/tjanster", label: "Alla tjänster" },
   ...services.map((service) => ({ href: `/tjanster/${service.slug}`, label: service.title })),
+];
+
+const industryLinks: FooterLink[] = [
+  { href: "/branscher", label: "Alla branscher" },
+  ...industries.map((industry) => ({ href: `/branscher/${industry.slug}`, label: industry.name })),
 ];
 
 const pageLinks: FooterLink[] = [
@@ -30,6 +36,7 @@ const pageLinks: FooterLink[] = [
 
 const footerGroups = [
   { id: "tjanster", label: "Tjänster", links: serviceLinks },
+  { id: "branscher", label: "Branscher", links: industryLinks },
   { id: "sidor", label: "Sidor", links: pageLinks },
 ];
 
@@ -79,7 +86,7 @@ export function Footer() {
   return (
     <footer className="tone-pine">
       <Container className="py-20">
-        <div className="grid gap-12 md:grid-cols-[1.3fr_1fr_1fr_1.1fr] md:gap-8">
+        <div className="grid gap-12 md:grid-cols-[1.3fr_1fr_1fr_1fr_1.1fr] md:gap-8">
           <div className="max-w-sm">
             <Link href="/" className="inline-block">
               <Image
@@ -124,6 +131,12 @@ export function Footer() {
             <p className="text-sm font-semibold text-fg">Tjänster</p>
             <div className="mt-4">
               <FooterLinkList links={serviceLinks} />
+            </div>
+          </div>
+          <div className="hidden md:block">
+            <p className="text-sm font-semibold text-fg">Branscher</p>
+            <div className="mt-4">
+              <FooterLinkList links={industryLinks} />
             </div>
           </div>
           <div className="hidden md:block">

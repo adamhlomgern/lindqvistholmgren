@@ -6,13 +6,9 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SiteAudit } from "@/components/tools/SiteAudit";
 import { SiteBuilder } from "@/components/tools/SiteBuilder";
 import { CtaBanner } from "@/components/sections/CtaBanner";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Gratis verktyg",
-  description:
-    "Hemsidekollen ger er sajt ett betyg på hastighet, mobil, Google och förtroende. Sajtbyggaren visar hur er nya hemsida kan se ut. Gratis och utan konto.",
-  alternates: { canonical: "/verktyg" },
-};
+export const metadata: Metadata = pageMetadata({ title: "Gratis verktyg: testa er hemsida", description: "Hemsidekollen ger er sajt ett betyg på hastighet, mobil, Google och förtroende. Sajtbyggaren visar hur er nya hemsida kan se ut. Gratis och utan konto.", path: "/verktyg" });
 
 const jump = [
   { href: "#hemsidekollen", icon: Gauge, name: "Hemsidekollen", text: "Få ett betyg på er nuvarande sajt" },

@@ -3,6 +3,7 @@ import { services } from "@/lib/data/services";
 import { servicePages } from "@/lib/data/service-pages";
 import { getProjects } from "@/lib/data/projects";
 import { getPublishedArticles } from "@/lib/data/articles";
+import { industries } from "@/lib/data/industries";
 
 const baseUrl = "https://lindqvistholmgren.se";
 
@@ -20,7 +21,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/integritetspolicy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/allmanna-villkor`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/starta-ett-projekt`, changeFrequency: "yearly", priority: 0.8 },
+    { url: `${baseUrl}/branscher`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/demos`, changeFrequency: "monthly", priority: 0.7 },
   ];
+
+  const industryRoutes: MetadataRoute.Sitemap = industries.map((industry) => ({
+    url: `${baseUrl}/branscher/${industry.slug}`,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
 
   const serviceRoutes: MetadataRoute.Sitemap = services.map((service) => ({
     url: `${baseUrl}/tjanster/${service.slug}`,
@@ -50,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticRoutes,
     ...serviceRoutes,
+    ...industryRoutes,
     ...servicePageRoutes,
     ...projectRoutes,
     ...articleRoutes,

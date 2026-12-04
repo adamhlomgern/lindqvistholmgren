@@ -10,15 +10,10 @@ import { ValueProps } from "@/components/sections/ValueProps";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { Faq } from "@/components/sections/Faq";
 import { CtaBanner } from "@/components/sections/CtaBanner";
+import { pageMetadata } from "@/lib/seo";
+import { IndustryStrip } from "@/components/sections/IndustryStrip";
 
-export const metadata: Metadata = {
-  title: "Tjänster",
-  description:
-    "Webb, affärssystem, SEO, design, tillväxt och support för småföretag i Karlstad och hela Sverige. Se vad vi kan hjälpa er med.",
-  alternates: {
-    canonical: "/tjanster",
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: "Tjänster: hemsidor, design, SEO och system", description: "Hemsidor, webbshoppar, logotyp och grafisk profil, SEO, affärssystem, marknadsföring och support för företag i Karlstad, Värmland och hela Sverige.", path: "/tjanster" });
 
 export default function TjansterPage() {
   return (
@@ -44,6 +39,7 @@ export default function TjansterPage() {
           </div>
         </Container>
       </Section>
+      <IndustryStrip />
       <ValueProps />
       <Process />
       <Testimonials />

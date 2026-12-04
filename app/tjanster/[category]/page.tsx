@@ -16,8 +16,10 @@ import { seoSituations } from "@/lib/data/service-plans";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { Faq } from "@/components/sections/Faq";
 import { CtaBanner } from "@/components/sections/CtaBanner";
+import { areaServed, faqJsonLd as buildFaqJsonLd, pageMetadata } from "@/lib/seo";
 import { ToolsShowcase } from "@/components/sections/ToolsShowcase";
 import { SystemsShowcase } from "@/components/sections/SystemsShowcase";
+import { ServiceSubpages } from "@/components/sections/ServiceSubpages";
 
 const SITE_URL = "https://lindqvistholmgren.se";
 
@@ -38,13 +40,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {};
   }
 
-  return {
-    title: service.title,
-    description: service.description,
-    alternates: {
-      canonical: `${SITE_URL}/tjanster/${service.slug}`,
-    },
-  };
+  return pageMetadata({
+    title: service.seoTitle ?? service.title,
+    description: service.seoDescription ?? service.description,
+    path: `/tjanster/${service.slug}`,
+  });
 }
 
 export default async function ServiceCategoryPage({ params }: Props) {
@@ -71,9 +71,9 @@ export default async function ServiceCategoryPage({ params }: Props) {
     "@type": "Service",
     serviceType: service.title,
     name: service.title,
-    description: service.description,
+    description: service.seoDescription ?? service.description,
     url: pageUrl,
-    areaServed: { "@type": "City", name: "Karlstad" },
+    areaServed,
     provider: {
       "@type": "Organization",
       name: "Lindqvist / Holmgren",
@@ -91,18 +91,7 @@ export default async function ServiceCategoryPage({ params }: Props) {
     ],
   };
 
-  const faqJsonLd =
-    service.faq && service.faq.length > 0
-      ? {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: service.faq.map((item) => ({
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: { "@type": "Answer", text: item.answer },
-          })),
-        }
-      : null;
+  const faqJsonLd = buildFaqJsonLd(service.faq);
 
   return (
     <>
@@ -177,6 +166,8 @@ export default async function ServiceCategoryPage({ params }: Props) {
           }))}
         />
       )}
+
+      <ServiceSubpages category={service.slug} title={`Mer om ${titleLower}`} />
 
       <Testimonials />
 
