@@ -3,6 +3,9 @@ import type { Service } from "@/lib/types";
 export const services: Service[] = [
   {
     slug: "webb",
+    seoTitle: "Hemsidor och webbshoppar för företag i Karlstad",
+    seoDescription:
+      "Vi bygger snabba, mobilvänliga hemsidor och webbshoppar som ger fler förfrågningar. Webbyrå i Karlstad för företag i Värmland och hela Sverige.",
     title: "Webb",
     description: "Snabba, responsiva webbplatser byggda för att konvertera besökare till kunder.",
     intro:
@@ -95,6 +98,9 @@ export const services: Service[] = [
   },
   {
     slug: "automation",
+    seoTitle: "Affärssystem, bokningssystem och automation",
+    seoDescription:
+      "Egna affärssystem, bokningssystem, kundportaler och automatiska flöden som sparar tid i vardagen. Byggda efter hur just ert företag jobbar.",
     title: "System & automation",
     description: "Egna affärssystem och automatiserade flöden — bokning, order, kundportaler och interna verktyg.",
     intro:
@@ -199,6 +205,9 @@ export const services: Service[] = [
   },
   {
     slug: "seo",
+    seoTitle: "SEO i Karlstad – syns på Google",
+    seoDescription:
+      "Sökmotoroptimering för företag i Karlstad, Värmland och hela Sverige: teknisk SEO, lokal synlighet och innehåll som gör att fler kunder hittar er.",
     title: "SEO",
     description: "Sökmotoroptimering som gör att fler kunder hittar er på Google.",
     intro:
@@ -292,6 +301,9 @@ export const services: Service[] = [
   },
   {
     slug: "design",
+    seoTitle: "Logotyp och grafisk profil för företag",
+    seoDescription:
+      "Logotyp, grafisk profil och design som gör ert företag igenkännbart, på webben och i tryck. Formgivare i Karlstad som jobbar med hela Sverige.",
     title: "Design",
     description: "Visuell identitet och digital design som stärker ert varumärke.",
     intro:
@@ -374,6 +386,9 @@ export const services: Service[] = [
   },
   {
     slug: "tillvaxt",
+    seoTitle: "Digital marknadsföring och Google Ads",
+    seoDescription:
+      "Tillväxtstrategi, annonsering och innehåll som ger fler kunder, med tydlig uppföljning. För småföretag i Karlstad, Värmland och resten av Sverige.",
     title: "Tillväxt",
     description: "Strategier och marknadsföring som får ert företag att växa långsiktigt.",
     intro:
@@ -451,6 +466,9 @@ export const services: Service[] = [
   },
   {
     slug: "support",
+    seoTitle: "Support och underhåll av hemsidor",
+    seoDescription:
+      "Löpande uppdateringar, säkerhet, backup och snabb hjälp när något krånglar. Vi tar hand om er hemsida, även om någon annan har byggt den.",
     title: "Support & underhåll",
     description: "Löpande support och underhåll så att sajten fortsätter fungera bra.",
     intro:

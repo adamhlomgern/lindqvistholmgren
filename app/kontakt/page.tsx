@@ -11,15 +11,9 @@ import { StartProjectButton } from "@/components/contact/StartProjectButton";
 import { Reveal } from "@/components/motion/Reveal";
 import { contactInfo, paymentInfo } from "@/lib/data/site-info";
 import { testimonials } from "@/lib/data/testimonials";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Kontakta oss",
-  description:
-    "Har ni ett projekt på gång? Hör av er till Lindqvist / Holmgren — vi svarar inom 24 timmar.",
-  alternates: {
-    canonical: "/kontakt",
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: "Kontakta oss – webbyrå i Karlstad", description: "Ring, mejla eller boka ett samtal med Ada och Malin på Lindqvist / Holmgren i Karlstad. Vi svarar inom 24 timmar, oavsett var i Sverige ni finns.", path: "/kontakt" });
 
 const team = [
   { name: "Ada", avatar: "/images/lindqvist-holmgren/ada-avatar-done.png", tint: "bg-lilac-200" },

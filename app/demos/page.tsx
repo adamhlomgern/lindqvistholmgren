@@ -9,12 +9,9 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { demos } from "@/lib/data/demos";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Demos",
-  description:
-    "Klicka runt i fungerande system byggda av Lindqvist / Holmgren: bokning, beställningar, service, produktkonfigurator och kundportal. Sedan bygger vi en version för er.",
-};
+export const metadata: Metadata = pageMetadata({ title: "Demos: bokning, beställning och kundportal", description: "Klicka runt i fungerande system byggda av Lindqvist / Holmgren: bokning, beställningar, service, produktkonfigurator och kundportal. Sedan bygger vi en version för er.", path: "/demos" });
 
 // Vad varje demo visar och vem den är till för. Själva demona ligger under
 // /demo/* och kör med påhittad data i webbläsaren.

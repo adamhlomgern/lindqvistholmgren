@@ -50,6 +50,9 @@ export type Service = {
   // Lowercase form used mid-sentence ("läs mer om {titleLower}"). Defaults
   // to title.toLowerCase(), but acronyms like "SEO" need to stay uppercase.
   titleLower?: string;
+  // Sökordsnära titel och beskrivning för Google (annars title/description).
+  seoTitle?: string;
+  seoDescription?: string;
   features: ServiceFeature[];
   process?: ServiceProcessStep[];
   faq?: ServiceFaqItem[];
@@ -63,6 +66,10 @@ export type ServicePage = {
   intro: string;
   body: string[];
   highlights?: string[];
+  // Sökordsnära titel för Google (annars title) och egna vanliga frågor
+  // (annars tjänstens).
+  seoTitle?: string;
+  faq?: ServiceFaqItem[];
 };
 
 export type ProjectStat = {

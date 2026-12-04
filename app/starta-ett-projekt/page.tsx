@@ -4,15 +4,9 @@ import { PageHero } from "@/components/ui/PageHero";
 import { StartProjectButton } from "@/components/contact/StartProjectButton";
 import { Process } from "@/components/sections/Process";
 import { Stats } from "@/components/sections/Stats";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Starta ett projekt",
-  description:
-    "Redo att sätta igång? Berätta kort om ert projekt så återkommer vi inom 24 timmar med nästa steg.",
-  alternates: {
-    canonical: "/starta-ett-projekt",
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: "Starta ett projekt – få ett förslag", description: "Berätta kort vad ni behöver, en ny hemsida, logotyp, webbshop eller ett eget system, så återkommer vi inom 24 timmar med ett förslag på nästa steg.", path: "/starta-ett-projekt" });
 
 export default function StartaEttProjektPage() {
   return (

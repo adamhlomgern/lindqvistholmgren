@@ -24,19 +24,30 @@ export const serviceCaseMatch: Record<string, RegExp> = {
 // tjänstesida visar case från samma område; annars de senaste.
 export async function CaseSpotlight({
   match,
+  industryMatch,
   title = "Så har det gått för andra",
+  fallbackTitle,
   limit = 2,
   tone = "light",
 }: {
   match?: RegExp;
+  // Branschsidor: matcha på kund, bransch, rubrik och slug i stället.
+  industryMatch?: RegExp;
   title?: string;
+  // Rubrik när inget case matchar och de senaste visas i stället.
+  fallbackTitle?: string;
   limit?: number;
   tone?: "light" | "subtle";
 }) {
   const projects = await getProjects();
   if (projects.length === 0) return null;
-  const matching = match ? projects.filter((p) => match.test(`${p.category} ${p.services ?? ""}`)) : [];
+  const matching = industryMatch
+    ? projects.filter((p) => industryMatch.test(`${p.slug} ${p.client} ${p.industry} ${p.title}`))
+    : match
+      ? projects.filter((p) => match.test(`${p.category} ${p.services ?? ""}`))
+      : [];
   const picked = (matching.length > 0 ? matching : projects).slice(0, limit);
+  if (matching.length === 0 && fallbackTitle) title = fallbackTitle;
 
   return (
     <Section tone={tone}>

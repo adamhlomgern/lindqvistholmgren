@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Building2, Calendar, ChevronRight, Globe, Images, Lightbulb, Sparkles, Target, User } from "lucide-react";
+import { ArrowUpRight, Building2, Calendar, ChevronRight, Globe, Images, Lightbulb, Sparkles, Target, User } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -14,6 +14,11 @@ import { CtaBanner } from "@/components/sections/CtaBanner";
 import { ProjectHeroImage } from "@/components/projects/ProjectHeroImage";
 import { ProjectGallery } from "@/components/projects/ProjectGallery";
 import { RelatedProjects } from "@/components/projects/RelatedProjects";
+import { pageMetadata } from "@/lib/seo";
+import Link from "next/link";
+import { services } from "@/lib/data/services";
+import { industries } from "@/lib/data/industries";
+import { serviceCaseMatch } from "@/components/sections/CaseSpotlight";
 
 const SITE_URL = "https://lindqvistholmgren.se";
 
@@ -39,13 +44,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {};
   }
 
-  return {
-    title: project.title,
-    description: project.summary,
-    alternates: {
-      canonical: `${SITE_URL}/projekt/${project.slug}`,
-    },
-  };
+  // "Kundcase" i titeln och kund/bransch i beskrivningen hjälper både
+  // Google och den som scrollar sökresultaten.
+  const who = [project.client, project.industry].filter(Boolean).join(", ");
+  const description = project.summary.length >= 110 || !who ? project.summary : `${project.summary} Kundcase: ${who}.`;
+  const meta = pageMetadata({ title: `${project.title} – kundcase`, description, path: `/projekt/${project.slug}`, type: "article" });
+  return project.image ? { ...meta, openGraph: { ...meta.openGraph, images: [{ url: project.image }] } } : meta;
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -57,6 +61,9 @@ export default async function ProjectPage({ params }: Props) {
   }
 
   const accent = accentForKey(project.category);
+  const projectText = `${project.category} ${project.services ?? ""}`;
+  const relatedServices = services.filter((service) => serviceCaseMatch[service.slug]?.test(projectText)).slice(0, 3);
+  const relatedIndustry = industries.find((industry) => industry.caseMatch.test(`${project.slug} ${project.client} ${project.industry} ${project.title}`));
   const categoryTags = project.category
     .split(",")
     .map((tag) => tag.trim())
@@ -169,6 +176,26 @@ export default async function ProjectPage({ params }: Props) {
               </div>
               <div className="mt-6">
                 <ProjectGallery images={project.gallery} alt={project.title} />
+              </div>
+            </div>
+          )}
+
+          {(relatedServices.length > 0 || relatedIndustry) && (
+            <div className="mt-14 rounded-3xl bg-surface-sunken p-6 ring-1 ring-line sm:p-8">
+              <p className="font-display text-lg font-semibold text-fg">Läs mer om det vi gjorde här</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {relatedServices.map((service) => (
+                  <Link key={service.slug} href={`/tjanster/${service.slug}`} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong">
+                    {service.title}
+                    <ArrowUpRight size={14} />
+                  </Link>
+                ))}
+                {relatedIndustry && (
+                  <Link href={`/branscher/${relatedIndustry.slug}`} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-medium text-fg ring-1 ring-line hover:ring-line-strong">
+                    Hemsidor för {relatedIndustry.lower}
+                    <ArrowUpRight size={14} />
+                  </Link>
+                )}
               </div>
             </div>
           )}

@@ -22,6 +22,7 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { Faq } from "@/components/sections/Faq";
 import { seoSituations } from "@/lib/data/service-plans";
 import { CtaBanner } from "@/components/sections/CtaBanner";
+import { areaServed, faqJsonLd, pageMetadata } from "@/lib/seo";
 
 const SITE_URL = "https://lindqvistholmgren.se";
 
@@ -41,13 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {};
   }
 
-  return {
-    title: page.title,
-    description: page.description,
-    alternates: {
-      canonical: `${SITE_URL}/tjanster/${category}/${slug}`,
-    },
-  };
+  return pageMetadata({ title: page.seoTitle ?? page.title, description: page.description, path: `/tjanster/${category}/${slug}` });
 }
 
 export default async function ServiceLandingPage({ params }: Props) {
@@ -84,12 +79,24 @@ export default async function ServiceLandingPage({ params }: Props) {
     })),
   };
 
+  const faq = page.faq ?? service?.faq;
+  const serviceJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: page.title,
+    serviceType: service?.title ?? page.title,
+    description: page.description,
+    url: pageUrl,
+    areaServed,
+    provider: { "@type": "Organization", name: "Lindqvist / Holmgren", url: SITE_URL },
+  };
+  const faqLd = faqJsonLd(faq);
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
+      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />}
       <ServiceHero
         icon={Icon}
         eyebrow={service?.title ?? "Tjänst"}
@@ -191,7 +198,7 @@ export default async function ServiceLandingPage({ params }: Props) {
         />
       )}
       <Testimonials />
-      {service?.faq && service.faq.length > 0 && <Faq items={service.faq} title="Vanliga frågor" />}
+      {faq && faq.length > 0 && <Faq items={faq} title="Vanliga frågor" />}
       <CtaBanner />
     </>
   );
