@@ -11,7 +11,7 @@ type Step = { title: string; description: string; icon: LucideIcon };
 export function ProcessTimeline({ title, steps }: { title: string; steps: Step[] }) {
   return (
     <Section tone="pine">
-      <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <Container className="grid grid-cols-1 gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="text-sm font-medium text-fg-muted">Så går det till</p>
           <h2 className="mt-3 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] md:text-[2.5rem]">
@@ -29,7 +29,7 @@ export function ProcessTimeline({ title, steps }: { title: string; steps: Step[]
                 <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface font-display text-sm font-semibold ring-1 ring-line">
                   {index + 1}
                 </span>
-                <div className="flex-1 rounded-2xl bg-surface p-6 ring-1 ring-line">
+                <div className="min-w-0 flex-1 rounded-2xl bg-surface p-6 ring-1 ring-line">
                   <div className="flex items-center gap-3">
                     <step.icon size={18} className="text-highlight" />
                     <h3 className="font-display text-lg font-semibold tracking-[-0.01em]">{step.title}</h3>

@@ -185,16 +185,16 @@ export function SiteAudit() {
       {error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200">{error}</p>}
 
       {!result && (
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {checkedAreas.map((area, i) => {
             const done = loading && i <= step - 2;
             return (
-              <li key={area.title} className={`rounded-2xl bg-surface p-5 ring-1 ring-line transition-all duration-300 ${done ? "shadow-raised ring-primary/40" : "shadow-card"}`}>
+              <li key={area.title} className={`rounded-2xl bg-surface p-4 ring-1 ring-line transition-all sm:p-5 duration-300 ${done ? "shadow-raised ring-primary/40" : "shadow-card"}`}>
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pine-50 text-pine-700 ring-1 ring-pine-100">
                   {done ? <Check size={18} strokeWidth={2.5} /> : <area.icon size={18} />}
                 </span>
-                <p className="mt-4 font-medium text-fg">{area.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-fg-muted">{area.text}</p>
+                <p className="mt-3 font-medium text-fg sm:mt-4">{area.title}</p>
+                <p className="mt-1 hidden text-sm leading-relaxed text-fg-muted sm:block">{area.text}</p>
               </li>
             );
           })}

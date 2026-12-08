@@ -23,25 +23,25 @@ export function Hero() {
   const quote = testimonials[1] ?? testimonials[0];
 
   return (
-    <Section tone="light" className="pb-16 pt-14 md:pb-24 md:pt-20">
+    <Section tone="light" className="pb-16 pt-8 md:pb-24 md:pt-20">
       <Container>
         <HeroShowcaseProvider>
         <div className="grid items-center gap-14 lg:grid-cols-[1.08fr_1fr] lg:gap-12">
-          <div>
+          <div className="min-w-0">
           <HeroTags />
-          <h1 className="mt-7 max-w-xl font-display text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.035em] text-fg sm:text-[3.25rem] xl:text-[3.6rem]">
-            Vi bygger det ert företag behöver <span className="text-fg-subtle">på nätet.</span>
+          <h1 className="mt-6 max-w-xl sm:mt-7 font-display text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.035em] text-fg sm:text-[3.25rem] xl:text-[3.6rem]">
+            Vi bygger det ert företag behöver <span className="whitespace-nowrap text-fg-subtle">på nätet.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg-muted">
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-fg-muted sm:mt-6 sm:text-lg">
             Hej! Vi är Ada och Malin, två frilansare i Karlstad. Vi gör hemsidor, webbshoppar, logotyper
             och egna system som bokning och kundportaler. Ni pratar alltid direkt med oss.
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <StartProjectButton trackingLocation="hero">
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:mt-9 sm:flex sm:flex-wrap sm:items-center">
+            <StartProjectButton trackingLocation="hero" className="h-12 sm:h-11">
               Berätta om ert projekt
               <ChevronRight size={16} strokeWidth={2.5} />
             </StartProjectButton>
-            <Button href="/projekt" variant="secondary">
+            <Button href="/projekt" variant="secondary" className="h-12 sm:h-11">
               Se våra case
             </Button>
           </div>

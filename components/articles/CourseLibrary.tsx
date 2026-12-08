@@ -45,7 +45,7 @@ export function CourseLibrary({ articles, categories }: { articles: ArticleSumma
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-14">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
       <div className="order-2 lg:order-1">
         <div className="relative">
           <Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-subtle" />
