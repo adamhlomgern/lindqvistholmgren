@@ -34,11 +34,11 @@ export function Testimonials({ tone = "light" }: { tone?: "light" | "subtle" }) 
         <h2 className="mt-4 max-w-xl font-display text-3xl font-semibold leading-[1.05] tracking-[-0.025em] text-fg md:text-4xl">
           Vad kunderna säger
         </h2>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0 md:pb-0 md:mt-12 md:grid md:grid-cols-3">
           {featured && (
-            <figure className="tone-lilac flex flex-col justify-between gap-10 rounded-3xl p-8 sm:p-10 md:col-span-2 md:row-span-2">
+            <figure className="tone-lilac flex w-[86%] shrink-0 snap-start scroll-ml-6 flex-col justify-between gap-8 rounded-3xl p-7 sm:p-10 md:col-span-2 md:row-span-2 md:w-auto md:gap-10">
               <Quote size={32} strokeWidth={2} className="text-highlight" aria-hidden />
-              <blockquote className="font-display text-2xl font-medium leading-snug tracking-[-0.02em] text-fg md:text-[2rem]">
+              <blockquote className="font-display text-xl font-medium leading-snug sm:text-2xl tracking-[-0.02em] text-fg md:text-[2rem]">
                 “{featured.quote}”
               </blockquote>
               <figcaption>
@@ -49,7 +49,7 @@ export function Testimonials({ tone = "light" }: { tone?: "light" | "subtle" }) 
           {rest.map((testimonial) => (
             <figure
               key={testimonial.name}
-              className="flex flex-col justify-between gap-6 rounded-3xl bg-surface p-7 shadow-card ring-1 ring-line"
+              className="flex w-[86%] shrink-0 snap-start scroll-ml-6 flex-col justify-between gap-6 rounded-3xl bg-surface p-7 shadow-card ring-1 ring-line md:w-auto"
             >
               <blockquote className="text-[15px] leading-relaxed text-fg">“{testimonial.quote}”</blockquote>
               <figcaption>
