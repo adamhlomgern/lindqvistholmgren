@@ -63,14 +63,14 @@ export async function CaseSpotlight({
             Alla case
           </Button>
         </div>
-        <div className="mt-12 space-y-6">
+        <div className="mt-10 -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0 md:pb-0 md:mt-12 md:block md:space-y-6">
           {picked.map((project, index) => {
             const accent = accentForKey(project.category);
             return (
-              <Reveal key={project.slug}>
+              <Reveal key={project.slug} className="w-[86%] shrink-0 snap-start scroll-ml-6 md:w-auto">
                 <Link
                   href={`/projekt/${project.slug}`}
-                  className="group grid overflow-hidden rounded-3xl bg-surface shadow-card ring-1 ring-line transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-raised md:grid-cols-2"
+                  className="group grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-3xl md:grid-rows-none bg-surface shadow-card ring-1 ring-line transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-raised md:grid-cols-2"
                 >
                   <div className={`relative aspect-[16/11] overflow-hidden bg-surface-sunken md:aspect-auto md:min-h-[22rem] ${index % 2 === 1 ? "md:order-2" : ""}`}>
                     <Image
@@ -82,7 +82,7 @@ export async function CaseSpotlight({
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="flex flex-col justify-between gap-8 p-8 sm:p-10">
+                  <div className="flex flex-col justify-between gap-6 p-6 sm:gap-8 sm:p-10">
                     <div>
                       <CategoryPill accent={accent}>{project.category}</CategoryPill>
                       <h3 className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em] text-fg md:text-3xl">

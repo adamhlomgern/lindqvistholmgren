@@ -75,20 +75,20 @@ export function Hero() {
         </div>
         </HeroShowcaseProvider>
 
-        <div className="mt-16 grid gap-px overflow-hidden rounded-3xl bg-line ring-1 ring-line sm:grid-cols-3">
-          <div className="bg-surface p-7">
+        <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-line ring-1 ring-line sm:mt-16 sm:grid-cols-3">
+          <div className="bg-surface p-5 sm:p-7">
             <p className="text-sm text-fg-muted">Företag vi hjälpt</p>
-            <p className="mt-2 font-display text-5xl font-semibold tracking-[-0.04em] text-fg">
+            <p className="mt-2 font-display text-4xl font-semibold tracking-[-0.04em] text-fg sm:text-5xl">
               <CountUp to={50} suffix="+" />
             </p>
           </div>
-          <div className="tone-lilac p-7">
+          <div className="tone-lilac p-5 sm:p-7">
             <p className="text-sm text-fg-muted">Svarstid, alltid</p>
-            <p className="mt-2 font-display text-5xl font-semibold tracking-[-0.04em] text-highlight">
+            <p className="mt-2 font-display text-4xl font-semibold tracking-[-0.04em] text-highlight sm:text-5xl">
               <CountUp to={24} suffix=" h" />
             </p>
           </div>
-          <Link href="/om-oss" className="group flex items-end justify-between gap-4 bg-surface p-7 transition-colors hover:bg-surface-sunken">
+          <Link href="/om-oss" className="group col-span-2 flex items-end justify-between gap-4 bg-surface p-5 transition-colors sm:col-span-1 sm:p-7 hover:bg-surface-sunken">
             <div>
               <p className="text-sm text-fg-muted">Ni pratar alltid med</p>
               <p className="mt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-fg">Ada &amp; Malin</p>

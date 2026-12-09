@@ -161,3 +161,50 @@ export async function deleteArticle(slug: string) {
   revalidatePath(`/artiklar/${slug}`);
   redirect("/admin/artiklar");
 }
+
+// Lägger in de färdigskrivna utkasten från lib/data/article-drafts.ts som
+// utkast. Slugs som redan finns hoppas över, så det går att köra flera gånger.
+export async function importArticleDrafts() {
+  await verifySession();
+  const { articleDrafts } = await import("@/lib/data/article-drafts");
+  const supabase = createServiceRoleClient();
+
+  const { data: existing, error: readError } = await supabase
+    .from("articles")
+    .select("slug")
+    .in("slug", articleDrafts.map((draft) => draft.slug));
+  if (readError) {
+    console.error("[importArticleDrafts] Kunde inte läsa artiklar", readError);
+    return;
+  }
+
+  const taken = new Set((existing ?? []).map((row: { slug: string }) => row.slug));
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = articleDrafts
+    .filter((draft) => !taken.has(draft.slug))
+    .map((draft) => ({
+      slug: draft.slug,
+      title: draft.title,
+      excerpt: draft.excerpt,
+      category: draft.category,
+      tags: draft.tags,
+      icon: draft.icon,
+      date: today,
+      read_time: estimateReadTime(draft.content),
+      content: draft.content,
+      status: "utkast" as ArticleStatus,
+      seo_title: draft.seoTitle,
+      meta_description: draft.metaDescription,
+    }));
+
+  if (rows.length > 0) {
+    const { error } = await supabase.from("articles").insert(rows);
+    if (error) {
+      console.error("[importArticleDrafts] Kunde inte importera utkasten", error);
+      return;
+    }
+  }
+
+  updateTag("articles");
+  revalidatePath("/admin/artiklar");
+}
